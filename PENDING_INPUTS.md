@@ -19,6 +19,15 @@
 | 8 | **Cobertura >80%** | ✅ 86% (acima do alvo) com 5 testes adicionais |
 | 10 | **`baseline.json`** | ✅ Criado na raiz |
 
+## 🟡 Pendentes Técnicos Resolvidos (na execução "resolver pendências técnicas")
+
+| # | Item | Resolução |
+|---|---|---|
+| 4 | **`requirements.txt`** | ✅ Criado (18 dependências versionadas) |
+| 5 | **`docker-compose.yml`** | ✅ Criado + Dockerfile |
+| 6 | **`app/api/`** | ✅ Modularizado em query.py, health.py, metrics.py (sub-rotas) |
+| 7 | **Swagger verificação** | ✅ `tests/test_swagger.py` (2 testes passando: openapi.json + /docs) |
+
 ## 🟡 Pendentes (dependentes da chave)
 
 | # | Item | Descrição | Status |

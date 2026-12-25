@@ -24,11 +24,15 @@ def check_endpoints():
     content = readme_content()
     # Endpoints declarados na tabela de rotas
     routes = re.findall(r"\| (POST|GET) \| `(/[a-z]+)` \|", content)
-    main = (ROOT / "app" / "main.py").read_text(encoding="utf-8")
+    # Procura em todos os arquivos py sob app/
+    import glob
+    all_py = ""
+    for f in glob.glob(str(ROOT / "app" / "**" / "*.py"), recursive=True):
+        all_py += Path(f).read_text(encoding="utf-8")
     for method, route in routes:
         method_lower = method.lower()
-        if f'{method_lower}("{route}")' not in main:
-            errors.append(f"Endpoint {method} {route} declarado no README mas nao implementado em app/main.py")
+        if f'{method_lower}("{route}")' not in all_py:
+            errors.append(f"Endpoint {method} {route} declarado no README mas nao encontrado em app/**/*.py")
 
 def check_files():
     content = readme_content()
