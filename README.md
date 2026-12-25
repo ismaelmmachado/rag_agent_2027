@@ -1,6 +1,6 @@
 # rag_agent_2027 — Sistema de Referência: Agente RAG Governável (Edição 2027)
 
-> **Status:** Piloto em desenvolvimento — 23/23 testes passando, cobertura 86%.
+> **Status:** Piloto em desenvolvimento — 25/25 testes passando, cobertura 86%. **Métricas de qualidade ainda não medidas com dados reais** (ver `docs/validation/BASELINE_STUBS.md`).
 > **Pendências documentadas em [`PENDING_INPUTS.md`](PENDING_INPUTS.md)** e no [mapa de wayfinding #1](https://github.com/ismaelmmachado/rag_agent_2027/issues/1).
 
 Um sistema agêntico de RAG (**P3: Workflow Agent**, taxonomia NeurIPS) para ambiente empresarial controlado. Responde a perguntas sobre uma base de conhecimento privada, diferenciando-se de um "RAG de tutorial" por:
