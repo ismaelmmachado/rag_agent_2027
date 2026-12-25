@@ -105,6 +105,10 @@ Para rodar: `python3 scripts/check_readme.py`
 Consulte [`PENDING_INPUTS.md`](PENDING_INPUTS.md) — itens que precisam de input humano:
 `OPENAI_API_KEY`, PDF real (`data/documento_exemplo.pdf`), golden set real com 50 itens (`data/golden_set.json`), RAGAS real.
 
+## Casos de Aplicação
+
+Veja [`CASES.md`](CASES.md) para exemplos práticos de aplicação.
+
 ## Melhorias Propostas
 
 Veja [`IMPROVEMENTS.md`](IMPROVEMENTS.md) para as 3 melhorias planejadas:
