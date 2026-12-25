@@ -77,6 +77,15 @@ pytest --cov=app --cov-report=term-missing
 uvicorn app.main:app --reload
 ```
 
+## Verificações Automatizadas
+
+Existe um script `scripts/check_readme.py` que verifica se o README reflete o código real:
+- Endpoints declarados no README existem em `app/main.py`
+- Arquivos mencionados no README existem
+- Testes mencionados no README existem
+
+Para rodar: `python3 scripts/check_readme.py`
+
 ## Testes (23/23 passando, cobertura 86%)
 
 | Arquivo | Cobertura |
