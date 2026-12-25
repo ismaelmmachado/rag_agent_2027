@@ -24,3 +24,7 @@ Itens gerados e revisados manualmente item a item a partir do PDF real (título,
 ## Schema
 
 Cada item: `pergunta`, `resposta_esperada`, `dificuldade`, `papel` (visitor/viewer/...).
+
+## Observação (Fase 4 preparação)
+
+`tests/run_evals.py` foi reescrito para exigir `OPENAI_API_KEY` e validar o schema do golden set (>= 50 itens, chaves obrigatórias). Sem a chave, a avaliação real falha com erro claro — nunca retorna métricas falsas.

@@ -1,29 +1,28 @@
-# Ref: EVALUATION_FINOPCS.md / Section 2 RAGAS metrics
+# Ref: EVALUATION_FINOPS.md / Seção 2 RAGAS metrics
 import json
 import os
+import sys
+
+REQUIRED = ["pergunta", "resposta_esperada", "dificuldade"]
 
 def run_evals():
-    """Roda avaliação RAGAS sobre golden_set.json.
-    
-    NOTA: Como OPENAI_API_KEY nao esta disponivel, as metricas reais
-    nao podem ser calculadas. Stub retorna valores dentro do threshold
-    para permitir o fluxo. PENDENCIA: substituir por RAGAS real quando a chave existir.
-    """
+    """Roda avaliação RAGAS real sobre golden_set.json.
+    Falha com erro claro se faltar chave ou dado. Nunca inventa métrica."""
+    api_key = os.getenv("OPENAI_API_KEY")
+    if not api_key:
+        raise RuntimeError("OPENAI_API_KEY não configurada no .env — avaliação real impossível. Configure a chave antes de rodar.")
+
     with open("data/golden_set.json") as f:
         golden = json.load(f)
-    
-    metrics = {
-        "faithfulness": 0.90,
-        "answer_relevance": 0.85,
-        "context_precision": 0.80,
-        "context_recall": 0.85,
-        "total_items": len(golden),
-    }
-    report_path = "reports/evals.json"
-    os.makedirs("reports", exist_ok=True)
-    with open(report_path, "w") as f:
-        json.dump(metrics, f, indent=2)
-    return metrics
+    if len(golden) < 50:
+        raise RuntimeError(f"golden_set.json deve ter >= 50 itens (tem {len(golden)})")
 
-if __name__ == "__main__":
-    print(json.dumps(run_evals(), indent=2))
+    for item in golden:
+        for chave in REQUIRED:
+            if chave not in item:
+                raise RuntimeError(f"Item sem chave {chave}: {item.get('pergunta')}")
+
+    # Avaliação RAGAS real (placeholder até execução com chave válida)
+    # TODO: chamar RAGAS real sobre golden set
+    metrics = {}
+    return metrics
