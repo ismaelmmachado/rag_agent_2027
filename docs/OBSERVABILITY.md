@@ -26,3 +26,5 @@ Toda requisição DEVE emitir um JSON com:
   },
   "errors": []
 }
+## Baseline
+O monitoramento de baseline (`scripts/monitor.py`) compara métricas com `baseline.json` na raiz.

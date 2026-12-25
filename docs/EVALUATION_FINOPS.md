@@ -26,3 +26,4 @@ Executar via script `tests/run_evals.py`:
 - `SESSION_BUDGET_LIMIT = 0.05 USD`. Se exceder, a requisição é abortada com `429 Cost Limit Exceeded`.
 - **Semantic Cache:** Se similaridade > 0.95 com query anterior, `cost = 0`.
 - **Model Tiering:** Usar `gpt-4o-mini` por padrão. Se `confidence_score < 0.6`, fazer retry com `gpt-4o`.
+semantic cache: interceptar queries com similaridade > 0.95 e retornar resposta em cache sem chamar LLM (custo = 0).

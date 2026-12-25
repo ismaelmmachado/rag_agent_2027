@@ -43,3 +43,7 @@ sequenceDiagram
         API->>OBS: Log full trace
     end
     API-->>U: JSON Response
+
+## Componentes
+- **RetrievalService**: serviço de recuperação híbrida (densa + BM25 + reranker)
+- **LLMClient**: cliente do LLM com Model Tiering
