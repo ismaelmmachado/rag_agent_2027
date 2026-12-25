@@ -1,18 +1,41 @@
+# Ref: OBSERVABILITY.md / Seção 2 — Behavioral Baseline
+# Este script roda a cada hora e compara métricas agregadas com baseline.json.
+# Alerta se latência P95 > 2x baseline ou custo médio > 1.5x baseline.
 
----
+import json
+import os
+from pathlib import Path
+from datetime import datetime
 
-## Como o Agente Construtor Deve Proceder (Ordem de Execução)
+BASELINE_PATH = Path("baseline.json")
+LOG_DIR = Path("logs")
 
-1.  **Ler `PRODUCT.md`** inteiramente. Não pular seções.
-2.  **Criar a estrutura de diretórios** conforme Seção 7.
-3.  **Implementar `DATA_MODEL.md`** primeiro (o enriquecimento de chunks é a base de tudo).
-4.  **Implementar Ingestão + ChromaDB** garantindo os 4 contextos.
-5.  **Implementar Retrieval Híbrido + Reranker MLP** (sem agente ainda). Validar com `golden_set.json`.
-6.  **Implementar Avaliação (RAGAS)** e rodar para garantir que o retrieval passa nos thresholds.
-7.  **Implementar Plan-and-Execute Agent** com as ferramentas `search_documents` e `request_human_approval`.
-8.  **Implementar Camada de Segurança** (ACL + Sanitização) e testar com casos maliciosos.
-9.  **Implementar FinOps** (contador de tokens, budget, semantic cache) e verificar cortes de custo.
-10. **Implementar Observabilidade** (structlog + middleware FastAPI) e validar os logs.
-11. **Rodar suite de testes** (`pytest`) e avaliação final (`tests/run_evals.py`). Só entregar se todos os critérios de aceite (PRODUCT.md Seção 5) forem atingidos.
+def carregar_baseline():
+    if not BASELINE_PATH.exists():
+        return {"p95_latency_ms": 4000, "avg_cost_usd": 0.005, "cache_hit_rate": 0.3}
+    return json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
 
-**Fim da Especificação.**
+def coletar_metricas_recentes():
+    # Placeholder: em produção, leria logs estruturados de LOG_DIR
+    # Por ora, retorna zeros para não falhar na primeira execução.
+    return {"p95_latency_ms": 0, "avg_cost_usd": 0.0, "cache_hit_rate": 0.0}
+
+def verificar_alertas(metricas, baseline):
+    alertas = []
+    if metricas["p95_latency_ms"] > baseline["p95_latency_ms"] * 2:
+        alertas.append(f"LATÊNCIA P95 acima de 2x baseline ({metricas['p95_latency_ms']}ms > {baseline['p95_latency_ms']*2}ms)")
+    if metricas["avg_cost_usd"] > baseline["avg_cost_usd"] * 1.5:
+        alertas.append(f"CUSTO MÉDIO acima de 1.5x baseline ({metricas['avg_cost_usd']} > {baseline['avg_cost_usd']*1.5})")
+    return alertas
+
+if __name__ == "__main__":
+    baseline = carregar_baseline()
+    metricas = coletar_metricas_recentes()
+    alertas = verificar_alertas(metricas, baseline)
+    print(f"[{datetime.utcnow().isoformat()}] Baseline: {baseline}")
+    print(f"[{datetime.utcnow().isoformat()}] Métricas: {metricas}")
+    if alertas:
+        for a in alertas:
+            print(f"ALERTA: {a}")
+    else:
+        print("OK: nenhum alerta disparado.")
