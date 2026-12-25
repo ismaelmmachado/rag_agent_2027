@@ -11,8 +11,14 @@ def test_budget_exceeded():
 
 def test_cache_hit_similarity():
     cache = SemanticCache()
-    cache.set("qual orcamento?", {"answer": "x"})
-    hit = cache.get("qual orcamento?")
+    roles = {"admin"}
+    cache.set("qual orcamento?", roles, {"answer": "x"})
+    # Pergunta idêntica com mesmos roles -> hit
+    hit = cache.get("qual orcamento?", roles)
     assert hit is not None
-    miss = cache.get("outra pergunta")
+    # Pergunta idêntica com roles diferentes -> miss (isolamento por papel)
+    miss = cache.get("qual orcamento?", {"viewer"})
     assert miss is None
+    # Pergunta diferente -> miss
+    miss2 = cache.get("outra pergunta", roles)
+    assert miss2 is None

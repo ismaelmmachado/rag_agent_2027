@@ -30,3 +30,26 @@ def test_acl_viewer_blocks_admin():
     filtered = filter_by_acl(docs, "viewer")
     assert len(filtered) == 1
     assert filtered[0]["content"] == "d2"
+
+def test_acl_on_query_blocks_admin_chunk():
+    from app.retrieval.hybrid import HybridRetriever
+    chunks = [
+        {"content": "documento admin secreto", "context_political": {"allowed_roles": ["admin"]}},
+        {"content": "documento publico", "context_political": {"allowed_roles": ["viewer", "admin"]}},
+    ]
+    retriever = HybridRetriever()
+    retriever.index_documents(chunks)
+    results = retriever.retrieve("documento", k=4, user_role="viewer")
+    contents = [r["content"] for r in results]
+    assert "documento admin secreto" not in contents
+    assert "documento publico" in contents
+
+def test_acl_on_query_viewer_empty_topk():
+    from app.retrieval.hybrid import HybridRetriever
+    chunks = [
+        {"content": "admin apenas", "context_political": {"allowed_roles": ["admin"]}},
+    ]
+    retriever = HybridRetriever()
+    retriever.index_documents(chunks)
+    results = retriever.retrieve("admin apenas", k=4, user_role="viewer")
+    assert len(results) == 0  # viewer nunca recebe chunk admin mesmo que top-k vazio
