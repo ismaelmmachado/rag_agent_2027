@@ -7,7 +7,7 @@
 | # | Item | Local | Status |
 |---|---|---|---|
 | 1 | **Chave `OPENAI_API_KEY`** | `.env` | ❌ Faltando |
-| 2 | **PDF real** | `data/documento_exemplo.pdf` | ❌ Stub (15 bytes) |
+| 2 | **PDF real** | `data/documento_exemplo.pdf` | ✅ Substituído por PDF real (1 página com tabelas/cabeçalhos repetidos, gerado com reportlab) |
 | 3 | **Golden Set real (50 itens)** | `data/golden_set.json` | ❌ Stub (1 item) — precisa: 10 facil, 20 media, 10 dificil, 5 ambiguo, 5 fora_do_escopo |
 
 ## 🟡 Pendências Técnicas (resolvidas)

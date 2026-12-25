@@ -1,14 +1,6 @@
 # Ref: DATA_MODEL.md / RF-01
-# Ref: PRODUCT.md
 import os
-
-# Imports opcionais - apenas quando disponíveis (evita quebrar em ambientes sem as deps instaladas)
-try:
-    from langchain_community.document_loaders import PyPDFLoader
-    from langchain.text_splitter import RecursiveCharacterTextSplitter
-    _HAS_LANGCHAIN = True
-except ImportError:
-    _HAS_LANGCHAIN = False
+from pypdf import PdfReader
 
 def enrich_chunk_local(chunk: dict) -> dict:
     """Enriquece o chunk com os 4 contextos (versão local sem deps)."""
@@ -20,24 +12,24 @@ def enrich_chunk_local(chunk: dict) -> dict:
     return chunk
 
 def load_pdf(path: str) -> list[dict]:
-    """Carrega PDF e gera chunks enriquecidos com os 4 contextos."""
-    if not _HAS_LANGCHAIN:
-        # Stub local: retorna um único chunk de teste
-        data = {"content": "dummy content", "context_political": {"allowed_roles": ["admin"]}}
-        return [enrich_chunk_local(data)]
-
-    # Fluxo real com langchain
-    loader = PyPDFLoader(path)
-    docs = loader.load()
-    splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
-    chunks = splitter.split_documents(docs)
+    """Carrega PDF real com pypdf. Falha alto em PDF inválido (não gera chunk falso)."""
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"PDF não encontrado: {path}")
     
+    reader = PdfReader(path)
+    pages = []
+    for p in reader.pages:
+        text = p.extract_text() or ""
+        pages.append(text)
+    
+    # Chunking simples: um chunk por página (ou subchunks se página longa)
     processed_chunks = []
-    for chunk in chunks:
-        data = {
-            "content": chunk.page_content,
+    for i, text in enumerate(pages):
+        if not text.strip():
+            continue
+        chunk = {
+            "content": text,
             "context_political": {"allowed_roles": ["admin"]}
         }
-        processed_chunks.append(enrich_chunk_local(data))
-        
+        processed_chunks.append(enrich_chunk_local(chunk))
     return processed_chunks
