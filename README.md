@@ -105,6 +105,10 @@ Para rodar: `python3 scripts/check_readme.py`
 Consulte [`PENDING_INPUTS.md`](PENDING_INPUTS.md) — itens que precisam de input humano:
 `OPENAI_API_KEY`, PDF real (`data/documento_exemplo.pdf`), golden set real com 50 itens (`data/golden_set.json`), RAGAS real.
 
+## Deployment para Comunidade
+
+Para implantar em uma igreja comunitária, veja [`DEPLOYMENT_CHURCH.md`](DEPLOYMENT_CHURCH.md).
+
 ## Casos de Aplicação
 
 Veja [`CASES.md`](CASES.md) para exemplos práticos de aplicação.
