@@ -2,7 +2,7 @@
 
 ## Documento 4: `AGENT_SPEC.md` (Plan-and-Execute)
 
-```
+---
 
 # AGENT_SPEC.md
 
