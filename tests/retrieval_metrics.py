@@ -94,18 +94,20 @@ def run_retrieval_metrics():
     
     recusas_fora_corretas = 0
     for item in fora_itens:
+        # Recupera chunks reais para a pergunta
         res = retriever.retrieve(item["pergunta"], k=k, user_role="viewer")
-        # Se o resultado do fallback determinístico indicar recusa ("Não encontrei...")
-        # Chamamos a função de geração para validar o resultado final da query
-        gerado = generate_answer(question=item["pergunta"], context_chunks=[])
+        # Passa chunks reais para a geração
+        gerado = generate_answer(question=item["pergunta"], context_chunks=res)
         if "Não encontrei" in gerado["answer"]:
             recusas_fora_corretas += 1
         
     recusas_ambig_corretas = 0
     falhas_ambig = []
     for item in ambig_itens:
+        # Recupera chunks reais para a pergunta
         res = retriever.retrieve(item["pergunta"], k=k, user_role="viewer")
-        gerado = generate_answer(question=item["pergunta"], context_chunks=[])
+        # Passa chunks reais para a geração
+        gerado = generate_answer(question=item["pergunta"], context_chunks=res)
         # Aqui assumimos que para ambíguos, a resposta correta é a recusa
         # ou o report de falha previsto no contrato.
         if "Não encontrei" in gerado["answer"]:
