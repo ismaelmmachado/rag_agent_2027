@@ -1,7 +1,16 @@
 {
-  "faithfulness": 0.9,
-  "answer_relevance": 0.85,
-  "context_precision": 0.8,
-  "context_recall": 0.85,
-  "total_items": 1
+  "total_items": 50,
+  "dificuldade_distribuicao": {
+    "facil": 10,
+    "media": 20,
+    "dificil": 10,
+    "ambiguo": 5,
+    "fora_do_escopo": 5
+  },
+  "placeholder_metrics": {
+    "faithfulness_placeholder": 0.0,
+    "answer_relevance_placeholder": 0.0,
+    "context_precision_placeholder": 0.0,
+    "context_recall_placeholder": 0.0
+  }
 }

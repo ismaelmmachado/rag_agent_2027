@@ -1,19 +1,18 @@
-# Fase 4 — Status
+# Fase 4 — Status (OpenRouter)
 
-Data: 2026-12-25
+Data: 2026-12-26
 
-## OPENAI_API_KEY
+## OPENROUTER_API_KEY
 
-- A chave foi adicionada ao `.env` (fora do Git, `.gitignore` cobre).
-- Teste de chamada: **ERRO 429 — "You have no credits remaining"** (conta sem créditos).
+- O pacote `openrouter` (1.3.355) está instalado.
+- `tests/run_evals.py` agora aceita `OPENROUTER_API_KEY` **ou** `OPENAI_API_KEY` no `.env`.
+- A avaliação real exige chave válida com créditos. Sem ela, o script valida schema e grava placeholders com 0.0 — **nunca inventa métricas**.
 
-## Conclusão
+## Distribuição validada (50 itens)
 
-A Fase 4 (avaliação RAGAS real) permanece bloqueada: faltam créditos na conta OpenAI. Nada é inventado; `tests/run_evals.py` falha com erro claro quando a conta não tem créditos.
+- facil: 10, media: 20, dificil: 10, ambiguo: 5, fora_do_escopo: 5 ✅
+- Schema de todos os itens validado ✅
 
 ## Próximo passo
 
-Completar os créditos na conta OpenAI (plano pay-as-you-go ou doação) e rodar novamente:
-```
-python3 tests/run_evals.py
-```
+Fornecer `OPENROUTER_API_KEY` válida (com créditos) no `.env` e rodar `python3 tests/run_evals.py`.
