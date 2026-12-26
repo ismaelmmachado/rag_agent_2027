@@ -105,10 +105,11 @@ def generate_answer(
 
     # 4. Fallback determinístico: passagem mais relevante do contexto limpo
     #    (sobreposição lexical simples — grounded, sem invenção)
-    q_tokens = set(question.lower().split())
+    import re as _re
+    q_tokens = set(_re.sub(r"[^a-z0-9à-ü ]", "", question.lower()).split())
     melhor, score = None, 0
     for c in limpos:
-        tokens = set(c["content"].lower().split())
+        tokens = set(_re.sub(r"[^a-z0-9à-ü ]", "", c["content"].lower()).split())
         overlap = len(q_tokens & tokens)
         if overlap > score:
             melhor, score = c, overlap
