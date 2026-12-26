@@ -17,7 +17,7 @@ Um sistema de referência para estudo de engenharia de RAG governável (**P3: Wo
 | Sanitização de prompt injection | ✅ | ✅ 6/6 passed | Camada auxiliar com 100% de falsos positivos validados; mascaramento de logs |
 | ACL no retrieval (pré top-k) e no cache (roles na chave) | ✅ | ✅ | Segunda barreira (`filter_by_acl`) também testada |
 | Identidade (`resolve_identity`) | ⚠️ | ⚠️ | **Aceita qualquer token** — a Etapa 2 do plano corrige (padrão negar) |
-| Ingestão de PDF (pypdf, chunking por linha) | ✅ | ✅ | 35 chunks do PDF de demonstração; classificação por heurística de palavra (Etapa 5 corrige) |
+| Ingestão de PDF (pypdf, chunking estrutural) | ✅ | ✅ | `allowed_roles` explícito obrigatório (sem papéis → quarentena); contextos reais do loader: político (papéis), operacional (`is_verified=False`, nada nasce verificado) e temporal (freshness só com `doc_date`); sem contexto semântico/domain — o stub que inventava foi removido (Etapa 5R) |
 | Retrieval híbrido | ✅ | ✅ | Fusão BM25 + denso opcional (embeddings `paraphrase-multilingual-MiniLM-L12-v2` via `sentence-transformers`, dependência opcional; sem ela, só BM25 e `dense_available=False`); reinício reconstrói estado; corpus múltiplo; ACL sem fome |
 | Cache semântico | ⚠️ | ⚠️ | Chave por string exata (não semântico), sem TTL, não usado pela API — Etapa 3 corrige |
 | Planner/Executor (Plan-and-Execute) | ✅ (isolado) | ✅ | Não integrado ao `/query` |

@@ -56,7 +56,8 @@ def _freshness(doc_date: str) -> float:
     """Freshness calculada da data do documento (1.0 hoje → 0.0 em ~10 anos)."""
     d = date.fromisoformat(doc_date)
     dias = (date.today() - d).days
-    return max(0.0, 1.0 - dias / 3650)
+    # Clamp 0..1: data futura não gera freshness > 1 (confiança inventada)
+    return min(1.0, max(0.0, 1.0 - dias / 3650))
 
 
 def ingest_document(

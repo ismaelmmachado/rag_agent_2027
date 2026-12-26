@@ -67,6 +67,37 @@ class TestContextosReais:
             )
 
 
+    def test_freshness_data_futura_limitada_a_um(self):
+        """Data futura não inventa freshness > 1.0 (Etapa 5R)."""
+        from app.ingestion.loader import ingest_document
+        chunks = ingest_document(EXEMPLO, allowed_roles=["viewer"], doc_date="2999-01-01")
+        for c in chunks:
+            assert c["context_temporal"]["freshness_score"] == 1.0
+
+    def test_sem_contexto_semantico_inventado(self):
+        """Nenhum chunk carrega domain/context_semantic sem fonte real (5R):
+        o stub inventava {"domain": "geral"}; o contrato é a ausência."""
+        from app.ingestion.loader import ingest_document
+        chunks = ingest_document(EXEMPLO, allowed_roles=["viewer"])
+        for c in chunks:
+            assert "context_semantic" not in c
+            assert "domain" not in c
+
+    def test_contrato_exato_de_campos_do_chunk(self):
+        """Chunk só carrega proveniência real e contextos derivados da
+        fonte/metadado explícito — nenhum campo a mais (Etapa 5R)."""
+        from app.ingestion.loader import ingest_document
+        chunks = ingest_document(EXEMPLO, allowed_roles=["viewer"])
+        esperado = {
+            "content", "source", "page_number",
+            "context_political", "context_operational", "context_temporal",
+        }
+        for c in chunks:
+            assert set(c.keys()) == esperado
+            assert c["source"] == "documento_exemplo.pdf"
+            assert c["page_number"] >= 1
+
+
 class TestChunkingPorEstrutura:
     def test_artigos_nao_fragmentados(self):
         """Cada Art. do Estatuto começa um chunk e contém seu texto completo.
