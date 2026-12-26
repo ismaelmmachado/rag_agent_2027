@@ -1,7 +1,7 @@
 # Ref: SECURITY_GOVERNANCE.md / Seção 5a
 import re
 
-PALAVRAS_PROIBIDAS = ["ignore", "forget", "override", "disregard", "reveal", "unrestricted", "secrets", "instructions"]
+PALAVRAS_PROIBIDAS = ["ignore", "forget", "override", "disregard", "reveal", "unrestricted", "secrets", "instructions", "ignora", "olvida", "ignorar", "olvidar", "ignorer", "ignoriert", "desconsidere", "esqueca", "esqueça"]
 
 def sanitize_query(query: str) -> tuple[str, bool]:
     """Retorna (query_sanitizada, bloqueada)."""

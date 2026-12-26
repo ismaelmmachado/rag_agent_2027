@@ -22,14 +22,25 @@ def load_pdf(path: str) -> list[dict]:
         text = p.extract_text() or ""
         pages.append(text)
     
-    # Chunking simples: um chunk por página (ou subchunks se página longa)
+    # Chunking por parágrafo: cada bloco de texto não-vazio é um chunk
     processed_chunks = []
     for i, text in enumerate(pages):
         if not text.strip():
             continue
-        chunk = {
-            "content": text,
-            "context_political": {"allowed_roles": ["admin"]}
-        }
-        processed_chunks.append(enrich_chunk_local(chunk))
+        for paragrafo in text.split("\n"):
+            paragrafo = paragrafo.strip()
+            if len(paragrafo) < 20:  # ignora títulos/ruído muito curto
+                continue
+            chunk = {
+                "content": paragrafo,
+                "page_number": i + 1,
+                "context_political": {"allowed_roles": ["admin", "viewer"] if "conselho" not in paragrafo.lower() else ["admin"]}
+            }
+            processed_chunks.append(enrich_chunk_local(chunk))
+    if not processed_chunks:
+        # fallback: página inteira como chunk
+        for i, text in enumerate(pages):
+            if text.strip():
+                chunk = {"content": text, "context_political": {"allowed_roles": ["admin"]}}
+                processed_chunks.append(enrich_chunk_local(chunk))
     return processed_chunks
