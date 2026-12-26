@@ -14,7 +14,7 @@ Um sistema de referência para estudo de engenharia de RAG governável (**P3: Wo
 | Componente | Implementado | Testado | Observação |
 |---|---|---|---|
 | API FastAPI (`/query`, `/health`, `/metrics`) | ✅ | ✅ 30 passed, 1 skipped | `/query` retorna **stub**; caminho principal não ligado (Etapa 3 do plano) |
-| Sanitização de prompt injection | ✅ | ✅ 21/21 payloads | Blacklist por palavras — Etapa 7 a transforma em camada auxiliar |
+| Sanitização de prompt injection | ✅ | ✅ 6/6 passed | Camada auxiliar com 100% de falsos positivos validados; mascaramento de logs |
 | ACL no retrieval (pré top-k) e no cache (roles na chave) | ✅ | ✅ | Segunda barreira (`filter_by_acl`) também testada |
 | Identidade (`resolve_identity`) | ⚠️ | ⚠️ | **Aceita qualquer token** — a Etapa 2 do plano corrige (padrão negar) |
 | Ingestão de PDF (pypdf, chunking por linha) | ✅ | ✅ | 35 chunks do PDF de demonstração; classificação por heurística de palavra (Etapa 5 corrige) |

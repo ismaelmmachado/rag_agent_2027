@@ -34,7 +34,8 @@
 
 - [x] Etapa 1 — Verdade documental e limpeza (`ETAPA1_RELATORIO.md`)
 - [x] Etapa 2 — Identidade e autorização reais, padrão negar (`ETAPA2_RELATORIO.md`)
-- [ ] Etapa 3 — Fatia vertical /query — **bloqueada: LLM indisponível** (`ETAPA3_BLOQUEIO.md`)
+- [x] Etapa 3 — Fatia vertical /query — Concluída (commit 966affa; E2E 5/5; sem LLM, fallback determinístico)
+- [x] Etapa 7R — Segurança no caminho real (blacklist auxiliar, prompt estruturado, injection indireta, mascaramento) (`ETAPA7R_RELATORIO.md`)
 - [x] Etapa 4 — Retrieval correto: fusão denso+BM25, ACL sem fome, idempotência (`ETAPA4_RELATORIO.md`)
 - [x] Etapa 5 — Ingestão governável: chunking estrutural, papéis explícitos (`ETAPA5_RELATORIO.md`)
 - [x] Etapa 6 — Golden set real (55 itens) + métricas determinísticas recall@4=0.95 (`EVALS_2026-12-26.md`); RAGAS real pendente de LLM
