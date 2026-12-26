@@ -16,6 +16,9 @@ jobs:
       - name: Instalar dependências
         run: pip install -r requirements.txt
       - name: Rodar testes com cobertura
-        run: pytest tests/ --cov=app --cov-report=term-missing --cov-fail-under=80
+        # python -m pytest coloca a raiz do repo no sys.path; o binario
+        # pytest direto nao coloca e a coleta quebra com
+        # ModuleNotFoundError: No module named 'app' (run 52021295514).
+        run: python -m pytest tests/ --cov=app --cov-report=term-missing --cov-fail-under=80
       - name: Verificar README vs código
         run: python3 scripts/check_readme.py

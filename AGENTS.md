@@ -60,5 +60,5 @@ Trabalho em passos pequenos e visíveis. Erro descoberto no checkpoint custa min
 
 ### Comandos
 
-- Suíte: `pytest tests/ --cov=app --cov-report=term-missing --cov-fail-under=80` (o mesmo comando do CI).
+- Suíte: `python -m pytest tests/ --cov=app --cov-report=term-missing --cov-fail-under=80` (o mesmo comando do CI; o binário `pytest` direto não coloca a raiz no `sys.path` e a coleta quebra).
 - Métricas de retrieval: comando único definido na issue da etapa de avaliação, quando existir; a saída é JSON reproduzível.
