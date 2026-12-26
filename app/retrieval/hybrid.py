@@ -40,8 +40,11 @@ class HybridRetriever:
             self.collection = self.client.get_collection("docs")
         except Exception:
             self.collection = self.client.create_collection("docs")
-        # Modelo de embeddings semânticos real (lazy carregamento)
+        # Modelo de embeddings semânticos real (lazy carregamento).
+        # sentence-transformers é dependência OPCIONAL (puxa torch):
+        # sem ela, dense_available=False e a fusão usa só BM25.
         self._embed_model = None
+        self.dense_available = True
         # Embeddings densos em memória, alinhados com self.bm25_corpus
         self.dense_embeddings = []
         # Reconstrói BM25/ACL do estado persistido (Etapa 4R: reinício)
@@ -56,10 +59,15 @@ class HybridRetriever:
         return self._embed_model
 
     def _embed_texts(self, texts) -> list:
-        if not texts:
+        if not texts or not self.dense_available:
             return []
-        model = self._ensure_embed_model()
-        import numpy as np
+        try:
+            model = self._ensure_embed_model()
+        except ImportError:
+            # Dependência opcional ausente: declara e segue só com BM25,
+            # em vez de quebrar indexação/reinício (ressalva da 4R).
+            self.dense_available = False
+            return []
         emb = model.encode(list(texts), convert_to_numpy=True, normalize_embeddings=True)
         return emb.tolist()
 
@@ -212,9 +220,14 @@ class HybridRetriever:
         if not candidates:
             return []
 
-        # Fusão: score final = pesos declarados sobre scores normalizados
+        # Fusão: score final = pesos declarados sobre scores normalizados.
+        # Sem o sinal denso (dependência opcional ausente), renormaliza
+        # para BM25 puro em vez de teto artificial de w_sparse.
         for c in candidates:
-            c["score"] = w_dense * c["dense_score"] + w_sparse * c["bm25_score"]
+            if self.dense_available and dense:
+                c["score"] = w_dense * c["dense_score"] + w_sparse * c["bm25_score"]
+            else:
+                c["score"] = c["bm25_score"]
 
         candidates.sort(key=lambda c: c["score"], reverse=True)
         return candidates[:k]
