@@ -1,10 +1,11 @@
+# Ref: docs/rag-agent-2027-plano-correcao.md / Etapa 2
 # Ref: PRODUCT.md / Seção 2 (Camada de Interface)
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 import uuid
 
 from app.observability.logger import log_request
-from app.core.security import sanitize_query, resolve_identity
+from app.core.security import sanitize_query, resolve_identity, InvalidToken
 
 router = APIRouter()
 
@@ -19,8 +20,12 @@ async def query(req: QueryRequest, request: Request):
     if bloqueada:
         log_request(request_id, "unknown", req.question, {}, {}, {}, ["injection_blocked"])
         raise HTTPException(status_code=400, detail="Query bloqueada")
-    identity = resolve_identity(req.user_token)
-    # Stub de resposta (placeholder até os dados reais)
+    try:
+        identity = resolve_identity(req.user_token)
+    except InvalidToken:
+        log_request(request_id, "unknown", req.question, {}, {}, {}, ["invalid_token"])
+        raise HTTPException(status_code=401, detail="Token inválido ou ausente")
+    # Stub de resposta (placeholder até os dados reais — Etapa 3 do plano)
     answer = {"answer": "resposta stub", "trace": {"request_id": request_id}}
     log_request(
         request_id=request_id,

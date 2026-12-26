@@ -10,8 +10,11 @@ def test_hybrid_retriever():
     chunks = load_pdf("data/documento_exemplo.pdf")
     retriever = HybridRetriever()
     retriever.index_documents(chunks)
-    results = retriever.retrieve("dummy", k=2)
+    # Etapa 2 do plano: user_role obrigatório (padrão negar) — busca com papel válido
+    results = retriever.retrieve("documento", k=2, user_role="viewer")
     assert len(results) > 0
+    # e sem papel, nega
+    assert retriever.retrieve("documento", k=2, user_role=None) == []
 
 def test_reranker_fit_predict():
     # Testa RerankerMLP

@@ -36,6 +36,10 @@ class HybridRetriever:
         return [c for c in chunks if user_role in c.get("context_political", {}).get("allowed_roles", [])]
 
     def retrieve(self, query: str, k: int = 4, user_role: str = None) -> list[dict]:
+        # Padrão NEGAR: sem user_role, nenhuma busca é executada (Etapa 2)
+        if user_role is None:
+            return []
+
         # Busca sem filtro primeiro para obter candidatos
         # (filtro aplicado abaixo, de forma determinística)
         # 1. Recuperar top resultados totais
