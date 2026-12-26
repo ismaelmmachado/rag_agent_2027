@@ -2,6 +2,13 @@
 import json
 import os
 import sys
+from pathlib import Path
+from dotenv import load_dotenv
+
+# Carregar .env se existir
+env_path = Path(__file__).parent.parent / ".env"
+if env_path.exists():
+    load_dotenv(env_path)
 
 REQUIRED = ["pergunta", "resposta_esperada", "dificuldade"]
 

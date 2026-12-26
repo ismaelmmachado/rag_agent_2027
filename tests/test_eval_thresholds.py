@@ -1,6 +1,13 @@
 # Ref: EVALUATION_FINOPS.md / thresholds
 import pytest
 import os
+from pathlib import Path
+
+# Carregar .env se existir
+env_path = Path(__file__).parent.parent / ".env"
+if env_path.exists():
+    from dotenv import load_dotenv
+    load_dotenv(env_path)
 
 def test_eval_thresholds():
     api_key = os.getenv("OPENAI_API_KEY")
