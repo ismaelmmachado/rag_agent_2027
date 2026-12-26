@@ -1,46 +1,109 @@
+# Ref: docs/rag-agent-2027-plano-correcao.md / Etapa 5
 # Ref: DATA_MODEL.md / RF-01
 import os
+import re
+from datetime import date
 from pypdf import PdfReader
 
-def enrich_chunk_local(chunk: dict) -> dict:
-    """Enriquece o chunk com os 4 contextos (versão local sem deps)."""
-    if "context_political" not in chunk or "allowed_roles" not in chunk["context_political"]:
-        raise ValueError("context_political.allowed_roles ausente")
-    chunk["context_semantic"] = {"domain": "geral"}
-    chunk["context_temporal"] = {"freshness_score": 1.0}
-    chunk["context_operational"] = {"is_verified": True}
-    return chunk
+# Heurísticas de chunking estrutural (Etapa 5):
+# - Linha iniciando artigo/parágrafo abre novo bloco (Art., §, Parágrafo, CAPÍTULO)
+# - Linhas "tabulares" (2+ células separadas por 2+ espaços) contíguas formam
+#   um bloco único (tabela preservada, célula curta não descartada)
+# - Prosaw normal fecha bloco em linha vazia
 
-def load_pdf(path: str) -> list[dict]:
-    """Carrega PDF real com pypdf. Falha alto em PDF inválido (não gera chunk falso)."""
+_INICIO_BLOCO = re.compile(r"^(Art\.|§|Paragrafo|Parágrafo|CAP[IÍ]TULO|Par\.|cap\.|art\.)", re.IGNORECASE)
+_LINHA_TABULAR = re.compile(r"\S+\s{2,}\S+")
+
+
+def structural_blocks(text: str) -> list[str]:
+    """Divide o texto da página em blocos estruturais (títulos, artigos, tabelas)."""
+    lines = text.split("\n")
+    blocks: list[str] = []
+    current: list[str] = []
+    current_is_table = False
+
+    def flush():
+        nonlocal current, current_is_table
+        if current:
+            blocks.append("\n".join(current).strip())
+        current = []
+        current_is_table = False
+
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            flush()
+            continue
+        is_table_line = bool(_LINHA_TABULAR.search(stripped)) and not _INICIO_BLOCO.match(stripped)
+        abre_bloco = bool(_INICIO_BLOCO.match(stripped))
+
+        if abre_bloco and current:
+            # Novo artigo/parágrafo: fecha o anterior
+            flush()
+        elif is_table_line != current_is_table and current:
+            # Transição prosa <-> tabela: fecha bloco anterior
+            flush()
+
+        current.append(stripped)
+        current_is_table = is_table_line
+
+    flush()
+    # Descarta apenas blocos de ruído puro (< 3 chars), nunca células com conteúdo
+    return [b for b in blocks if len(b) >= 3]
+
+
+def _freshness(doc_date: str) -> float:
+    """Freshness calculada da data do documento (1.0 hoje → 0.0 em ~10 anos)."""
+    d = date.fromisoformat(doc_date)
+    dias = (date.today() - d).days
+    return max(0.0, 1.0 - dias / 3650)
+
+
+def ingest_document(
+    path: str,
+    allowed_roles: list[str] | None,
+    source: str | None = None,
+    doc_date: str | None = None,
+) -> list[dict]:
+    """Ingestão governável de um documento PDF.
+
+    - allowed_roles é EXPLÍCITO por documento (metadado de ingestão).
+      Sem papéis definidos: rejeita (quarentena) — nunca nasce público.
+    - Nada nasce is_verified=True: verificação é revisão humana.
+    - freshness calculada de doc_date; sem data, campo não é inventado.
+    - Chunking por estrutura: artigos e tabelas preservados, citáveis.
+    """
+    if not allowed_roles:
+        raise ValueError("Documento sem papéis definidos (allowed_roles) — vai para quarentena")
+
     if not os.path.exists(path):
         raise FileNotFoundError(f"PDF não encontrado: {path}")
-    
+
     reader = PdfReader(path)
-    pages = []
-    for p in reader.pages:
-        text = p.extract_text() or ""
-        pages.append(text)
-    
-    # Chunking por parágrafo: cada bloco de texto não-vazio é um chunk
-    processed_chunks = []
-    for i, text in enumerate(pages):
+    source = source or os.path.basename(path)
+
+    chunks: list[dict] = []
+    for i, page in enumerate(reader.pages):
+        text = page.extract_text() or ""
         if not text.strip():
             continue
-        for paragrafo in text.split("\n"):
-            paragrafo = paragrafo.strip()
-            if len(paragrafo) < 20:  # ignora títulos/ruído muito curto
-                continue
+        for bloco in structural_blocks(text):
             chunk = {
-                "content": paragrafo,
+                "content": bloco,
+                "source": source,
                 "page_number": i + 1,
-                "context_political": {"allowed_roles": ["admin", "viewer"] if "conselho" not in paragrafo.lower() else ["admin"]}
+                "context_political": {"allowed_roles": list(allowed_roles)},
+                "context_operational": {"is_verified": False},
             }
-            processed_chunks.append(enrich_chunk_local(chunk))
-    if not processed_chunks:
-        # fallback: página inteira como chunk
-        for i, text in enumerate(pages):
-            if text.strip():
-                chunk = {"content": text, "context_political": {"allowed_roles": ["admin"]}}
-                processed_chunks.append(enrich_chunk_local(chunk))
-    return processed_chunks
+            if doc_date:
+                chunk["context_temporal"] = {"doc_date": doc_date, "freshness_score": _freshness(doc_date)}
+            else:
+                chunk["context_temporal"] = {"doc_date": None}
+            chunks.append(chunk)
+    return chunks
+
+
+# Compatibilidade: código antigo chamava load_pdf — mantém assinatura com
+# papéis explícitos obrigatórios (sem default público)
+def load_pdf(path: str, allowed_roles: list[str] | None = None, source: str | None = None, doc_date: str | None = None) -> list[dict]:
+    return ingest_document(path, allowed_roles, source=source, doc_date=doc_date)

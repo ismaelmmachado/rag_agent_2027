@@ -7,7 +7,7 @@ def test_reranker_prova():
     Se o MLP não superar a busca híbrida pura, deve ser removido/desligado por padrão."""
     golden = json.load(open("data/golden_set.json"))[:10]
     from app.ingestion.loader import load_pdf
-    chunks = load_pdf("data/documento_exemplo.pdf")
+    chunks = load_pdf("data/documento_exemplo.pdf", allowed_roles=["viewer"])
     retriever = HybridRetriever()
     retriever.index_documents(chunks)
 

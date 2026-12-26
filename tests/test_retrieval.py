@@ -7,7 +7,7 @@ from app.retrieval.acl import filter_by_acl
 
 def test_hybrid_retriever():
     # Configura chunks (do loader)
-    chunks = load_pdf("data/documento_exemplo.pdf")
+    chunks = load_pdf("data/documento_exemplo.pdf", allowed_roles=["viewer"])
     retriever = HybridRetriever()
     retriever.index_documents(chunks)
     # Etapa 2 do plano: user_role obrigatório (padrão negar) — busca com papel válido
