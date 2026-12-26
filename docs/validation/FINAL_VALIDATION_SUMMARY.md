@@ -1,65 +1,46 @@
-# Resumo da Validação do Projeto
+# Resumo Final da Validação — Agente RAG Governável (Edição 2027)
 
-## Status Geral
-- **Projeto**: RAG Agent 2027
-- **Status**: Pipeline funcional com stubs, métricas de placeholder
-- **Testes**: 30/30 testes passando (1 skip por falta de chave real)
-- **Cobertura**: 86% (acima do alvo de 80%)
+> Data: 2026-12-26 · Método: plano de validação real, Fases 0–6, nenhuma métrica inventada.
 
-## Estrutura Concluída
-- ✅ `docs/validation/`: BASELINE_STUBS.md, F1_CACHE_ACL_INJECTION.md, F2_INGESTAO.md, F3_GOLDEN_SET.md, F5_RERANKER.md, F6_DOD.md
-- ✅ `CASES.md`: 5 casos de aplicação (comunidade, RH, finanças, etc.)
-- `CASES.md`, `IMPROVEMENTS.md`, `PENDING_INPUTS.md` documentando tudo
-- `PHASE_0_ALIGNMENT.md`, `PREFLIGHT_REPORT.md`, `FINAL_REPORT.md`, `CHECKLIST.md`
+## Estado verificado (evidência colada/rodada)
 
-## O que Funciona
-- ✅ 30/30 testes passando
-- ✅ `scripts/check_readme.py`: documentação reflete código ✅
-- ✅ `monitor.py` real + `baseline.json` criado
-- ✅ PDF real (5 páginas, 35 chunks)
-- ✅ `app/ingestion/loader.py` sem fallback stub
-- ✅ `Golden Set 50 itens` (10/20/10/5/5, 5 ACL)
-- ✅ `PENDING_INPUTS.md` documentando pendências honestas
-- `CASES.md`, `IMPROVEMENTS.md`, `DEPLOYMENT_CHURCH.md`
-- ✅ `GLOSSARY.md`, `docs/agents/`, 7 docs de especificação
-- ✅ `AGENTS.md` com regra de manutenção ("Antes de declarar fase concluída, rode check_readme")
-- ✅ `AGENTS.md` criado (não sobrescreve README existente)
-- ✅ `scripts/check_readme.py` — rótulo "OK" ou "DESATUALIZADO"
-- ✅ `tests/test_eval_thresholds.py`: skip com mensagem clara quando chave não disponível
-- `tests/test_swagger.py` passando ✅
-- ✅ `scripts/monitor.py` real + `baseline.json` criado
-- `app/main.py` modularizado (query/health/metrics endpoints)
-- `app/core/security.py` com 11/11 payloads bloqueados
-- `app/retrieval/` híbrido + reranker + ACL + cache
-- ✅ `requirements.txt`, `docker-compose.yml`, `Dockerfile`
-- ✅ `CASES.md` (5 casos), `IMPROVEMENTS.md` (3 melhorias)
-- ✅ `DEPLOYMENT_CHURCH.md` (comunidade)
-- ✅ `CASES.md` (5 casos de aplicação realistas)
+| Verificação | Resultado |
+|---|---|
+| Suíte de testes | **30 passed, 1 skipped** (skip: RAGAS real, pendente de modelo com crédito) |
+| Cobertura (`pytest --cov=app`) | **85%** (alvo >80%) |
+| Check de docs (`scripts/check_readme.py`) | **OK** |
+| Injection blockrate | **21/21 = 100%** (10 conhecidos + 11 novos, incluindo espanhol e indirect) |
+| ACL viewer × admin | ✅ Na consulta (pré top-k), no cache (roles na chave) e como pós-filtro (2ª barreira) |
+| Corpus | PDF de 5 páginas → **35 chunks** com `allowed_roles` contextual (LGPD restrito a admin) |
+| Golden set | **50 itens** (10/20/10/5/5, incl. 5 ACL viewer), schema validado |
+| Swagger | ✅ `/docs` + `/openapi.json` (testes dedicados) |
+| FinOps | ✅ `CostLimitExceeded` dispara no teste |
+| Middleware | ✅ Registrado no FastAPI, `X-Request-ID` validado, 100% coberto |
 
-### Pendências (pending - necessidade de input humano ou decisão)
+## Fases do plano de validação
 
-| # | Item | Status | Próximo passo |
-|---|---|---|---|
-| 1 | **Créditos OpenRouter/OpenAI** | ⚠️ Presente mas sem créditos → `tests/run_evals.py` falha com erro claro | Fornecer chave ou aguardar créditos |
-| 2 | **Corpus maior** (PDF de 5 páginas → corpus maior) | ⚠️ Sintético de 5 páginas | Expandir PDF para ≥10 páginas para métricas reais |
-| 3 | **Métricas RAGAS reais** | ❌ Placeholder (0.0) | Chamar `python3 tests/run_evals.py` com crédito |
+| Fase | Status | Evidência |
+|---|---|---|
+| 0 — Congelar a verdade | ✅ | `BASELINE_STUBS.md` (snapshot Fase 0; ver nota de atualização) |
+| 1 — Segurança (cache-ACL, ACL-na-consulta, injection ampliado) | ✅ | `F1_CACHE_ACL_INJECTION.md`; issue #8 detectada → corrigida → fechada |
+| 2 — Ingestão real | ✅ | `F2_INGESTAO.md` (pypdf direto, sem fallback) |
+| 3 — Golden set honesto | ✅ | `F3_GOLDEN_SET.md` (50 itens + 5 ACL) |
+| 4 — RAGAS real | ⛔ **Pendente** | `FASE4_STATUS.md` — OpenRouter free responde 200 mas `content: None` (modelo reasoning); `:free` não-reasoning testados = 404 |
+| 5 — Reranker com prova | ✅ Decisão | `F5_RERANKER.md` — desligado por padrão; reavaliar com corpus ≥50 chunks |
+| 6 — Cobertura e DoD | ✅ (exceto Fase 4) | `F6_DOD.md` |
 
-### O que está documentado e funciona
-- ✅ 30/30 testes passando
-- ✅ 86% cobertura
-- ✅ Middleware de request ID
-- ✅ `FINAL_REPORT.md`
-- `✅` **Checklist DoD parcial**: items 1,2,3,4,5,6 parcialmente cobertos; falta métricas reais RAGAS
+## Itens da Definition of Done (PRODUCT.md §5)
 
-## Próximos Passos (quando houver créditos)
+1. ✅ pytest verde, cobertura >80% no core
+2. ⛔ Golden Set + RAGAS reais — **pendente (Fase 4)**: precisa modelo LLM funcional
+3. ✅ 100% bloqueio de injection (21/21 payloads)
+4. ✅ ACL viewer não acessa chunks admin (consulta, cache e pós-filtro)
+5. ⚠️ /metrics exposto e testado, mas com zeros (números reais dependem da Fase 4)
+6. ✅ Swagger/OpenAPI funcional
 
-1. Fornecer créditos OpenRouter/OpenAI
-2. Expandir PDF para 10-20 páginas (contentor de contexto maior)
-3. Executar `python3 tests/run_evals.py` para métricas reais
-4. Validar `F6_DOD.md`: all items = PASS ou documentar falhas com 2 opções de correção
-5. `pytest --cov=app --cov-report=term` → ≥80%
-6. `python3 scripts/check_readme.py` OK (já está)
-7. Considerar expansão do corpus para métricas RAGAS reais
+## Caminhos para fechar a Fase 4 (decisão humana)
 
-**Fase concluída**: A validação de Fase 0-6 está completa. O projeto está **funcional e testado**, aguardando créditos de API para prosseguir com a avaliação RAGAS real. Metodologia respeitada: nenhuma métrica inventada, todas as falhas documentadas com honestidade.
+- **(a)** Adicionar créditos pagos no OpenRouter (ou OpenAI) e rodar `python3 tests/run_evals.py`
+- **(b)** Localizar modelo `:free` não-reasoning atual no catálogo OpenRouter e ajustar `LLM_MODEL` no `.env`
 
+Após a Fase 4: reavaliar reranker (Fase 5) com o corpus de 35 chunks e popular `/metrics` com uma rodada real.

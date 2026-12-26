@@ -1,3 +1,5 @@
+> ⚠️ **NOTA DE ATUALIZAÇÃO (2026-12-26):** Este documento é um *snapshot congelado na Fase 0* — seu propósito era registrar a verdade naquele momento. **A maioria dos itens já foi resolvida**: golden set (50 itens — F3), PDF real (35 chunks — F2), loader sem fallback (F2), cache com ACL na chave (F1), ACL na consulta (F1), injection 21/21 (issue #8 fechada), middleware 100% coberto (F6). Continuam válidos: métricas RAGAS de placeholder (Fase 4 pendente) e reranker sem prova (F5).
+
 # Baseline de Stubs (Verdade Atual)
 
 > Lista tudo que hoje é stub ou falso no projeto. Registro congelado na Fase 0 do plano de validação real.

@@ -1,41 +1,43 @@
 # Pendências de Input — Checklist Completo
 
-> Este projeto está **funcional e testado** (30/30 testes passando, 86% cobertura).
+> Estado real verificado: **30 passed, 1 skipped** (skip: RAGAS real, pendência #1) · **cobertura 85%** (>80% alvo).
 
-## 🟡 Pendências pendentes (dados reais para métricas reais)
+## 🔴 Pendências abertas (bloqueiam métricas reais)
 
-| # | Item | Local | Status |
-|---|---|---|---|
-| 1 | **Créditos OpenRouter/OpenAI** | `.env` | ⚠️ Necessário para RAGAS real + Φ Φ RAGAS real além de Φ placeholder (openrouter/free responde mas não tem créditos para geração de embeddings/credenciais completas) |
-| 2 | **Corpus maior** | `data/documento_exemplo.pdf` | ✅ PDF de 5 páginas (35 chunks) já gerado — corpus insuficiente para métricas RAGAS robustas |
-| 3 | **Golden Set real 50 itens (com ACL)** | `data/golden_set.json` | ✅ Já criado com 50 itens (10 facil, 20 média, 10 dificil [incluindo 5 ACL], 5 ambiguo, 5 fora_do_escopo) |
+| # | Item | Local | Status | O que desbloqueia |
+|---|---|---|---|---|
+| 1 | **Modelo LLM com créditos** | `.env` | ⚠️ OpenRouter free responde (200), mas o modelo `openrouter/free` (nemotron reasoning) retorna `content: None`; modelos `:free` não-reasoning testados retornam 404 | Fase 4: RAGAS real (faithfulness/recall) |
+| 2 | **Rodada real para /metrics** | `app/api/metrics.py` | ⚠️ Endpoint funciona, mas retorna zeros (agrega valores reais apenas após requisições com LLM real) | DoD critério 5 |
 
-## 🟡 Pendências Técnicas (já resolvidas)
+**Dependem de #1:** métricas RAGAS reais (Fase 4), reavaliação do reranker com corpus (Fase 5), /metrics com números reais.
 
-| # | Item | Status |
+## ✅ Pendências quentes — RESOLVIDAS
+
+| # | Item | Resolução |
 |---|---|---|
-| 4 | **`requirements.txt`** | ✅ 18 dependências versionadas |
-| 5 | **`docker-compose.yml`** | ✅ + Dockerfile |
-| 6 | **`app/api/`** | ✅ Modularizado (query/health/metrics) |
-| 7 | **Swagger verificação** | ✅ `tests/test_swagger.py` (2 testes passando) |
-| 8 | **Taxa de bloqueio de injection** | ✅ 11/11 payloads bloqueados (10 conhecidos + 9/11 novos = 81.82%) |
+| — | Chave de API | OPENAI_API_KEY no .env (sem créditos, erro 429); OPENROUTER_API_KEY ativa (conectividade 200 OK) |
+| — | PDF real | `data/documento_exemplo.pdf`: 5 páginas, conteúdo realista, 35 chunks após ingestão |
+| — | Golden Set 50 itens | 10 facil, 20 media, 10 dificil (incl. 5 ACL viewer), 5 ambiguo, 5 fora_do_escopo — schema validado |
+| — | Issue #8 (injection espanhol) | Corrigida: sinônimos multilíngues em `PALAVRAS_PROIBIDAS`; **21/21 payloads bloqueados (100%)** |
 
-## ✅ Itens já concluídos
+## ✅ Pendências técnicas — RESOLVIDAS
 
-- ✅ 30/30 testes passando (1 skip: RAGAS sem chave, placeholder honesto)
-- ✅ **Cobertura 92%** (>80% alvo)
-- ✅ **Checklist DoD** parcialmente atendido (ver `docs/validation/F6_DOD.md`)
-- ✅ `PENDING_INPUTS.md` documentando tudo honesta
-- ✅ `CASES.md` com 5 casos de uso (comunidade, finanças, RH, onboarding, viagens)
-- ✅ `CASES.md` com 5 casos de aplicação (comunidade, RH, finanças, etc.)
-- `scripts/check_readme.py` OK; docs refletem código
+| Item | Resolução |
+|---|---|
+| `requirements.txt` | 18 dependências versionadas |
+| `docker-compose.yml` + `Dockerfile` | Criados |
+| `app/api/` modularizado | query.py, health.py, metrics.py (sub-rotas em `app/main.py`) |
+| Swagger verificado | `tests/test_swagger.py` (openapi.json + /docs) |
+| monitor.py real | Código da Seção 1.3 + `baseline.json` |
+| Middleware 0% cobertura | Registrado no FastAPI + `tests/test_middleware.py` (100% coberto) |
+| Cache sem ACL na chave | Corrigido (Fase 1): hash de roles na chave do cache |
+| ACL pós-filtro | Corrigido (Fase 1): filtro aplicado antes do top-k |
+| Loader com fallback stub | Corrigido (Fase 2): pypdf direto, falha alto em PDF inválido |
 
-### Pendências (itens pendentes)
+## Referência
 
-- **1**: OpenRouter/API key — `.env` já tem placeholder, precisa crédito real
-- **2**: Golden set já tem 50 itens (revisado)
-- **3**: PDF de 5 páginas já gerado com chunks (35 chunks)
-- **3**: Issue #8 (injection em espanhol) já corrigido (11/11 payloads bloqueados)
-- **4**: Cobertura 92% (acima do alvo 80%) ✅
+- Detalhes por fase: `docs/validation/` (F1–F6, FASE4_STATUS)
+- Baseline histórico dos stubs (Fase 0): `docs/validation/BASELINE_STUBS.md` — ver nota de atualização no topo
+- Checklist completo: `CHECKLIST.md`
 
-Obrigatório para prosseguir: **créditos OpenAI/OpenRouter** (crédito necessário para métricas reais Fase 4).
+**Única ação humana necessária:** escolher caminho para #1 — (a) créditos pagos no OpenRouter/OpenAI, ou (b) identificar modelo free não-reasoning disponível no catálogo atual.
