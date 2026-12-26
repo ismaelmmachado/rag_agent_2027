@@ -18,7 +18,7 @@ Um sistema de referência para estudo de engenharia de RAG governável (**P3: Wo
 | ACL no retrieval (pré top-k) e no cache (roles na chave) | ✅ | ✅ | Segunda barreira (`filter_by_acl`) também testada |
 | Identidade (`resolve_identity`) | ⚠️ | ⚠️ | **Aceita qualquer token** — a Etapa 2 do plano corrige (padrão negar) |
 | Ingestão de PDF (pypdf, chunking por linha) | ✅ | ✅ | 35 chunks do PDF de demonstração; classificação por heurística de palavra (Etapa 5 corrige) |
-| Retrieval híbrido | ⚠️ | ⚠️ | BM25 funciona; **Chroma é consultado e descartado** — Etapa 4 corrige |
+| Retrieval híbrido | ✅ | ✅ | Fusão denso (embeddings `paraphrase-multilingual-MiniLM-L12-v2`) + BM25; reinício reconstrói estado; corpus múltiplo; ACL sem fome |
 | Cache semântico | ⚠️ | ⚠️ | Chave por string exata (não semântico), sem TTL, não usado pela API — Etapa 3 corrige |
 | Planner/Executor (Plan-and-Execute) | ✅ (isolado) | ✅ | Não integrado ao `/query` |
 | FinOps (budget, `CostLimitExceeded`) | ✅ (isolado) | ✅ | Não integrado ao `/query` |
