@@ -20,3 +20,10 @@ Status da chave OpenRouter:
 3. **Quando houver crédito/disponibilidade**: `python3 tests/run_evals.py` roda e retorna métricas reais (faithfulness, etc.).
 
 **Fase 4 continua bloqueada por falta de crédito/LLM real. Não há mais o que fazer sem crédito.**
+
+
+## Teste final (2026-12-26): modelos reasoning free com max_tokens=500
+
+Testado aumento de max_tokens (500) nos modelos reasoning free (`liquid/lfm-3-1.7b:free`, `nvidia/nemotron-3.5-lightning:free`, `openrouter/free`): **todos continuam retornando `content: None`**. Demais modelos `:free` retornam 429 (rate limit da cota diária esgotada).
+
+**Veredito final da Fase 4: sem créditos pagos, não há caminho via OpenRouter free.** A avaliação RAGAS real requer: (a) créditos pagos no OpenRouter/OpenAI, ou (b) um LLM local (ex.: Ollama com modelo small), ou (c) aguardar reset da cota diária free e retestar.
