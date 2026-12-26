@@ -18,6 +18,4 @@ numpy==2.5.5
 # chromadb 1.5.9 chama Tokenizer.enable_truncation, removido no tokenizers 1.0;
 # sem este pin, clone limpo quebra no upsert (14 falhas na linha de base).
 tokenizers==0.23.3
-# Opcional (sinal denso): sentence-transformers (puxa torch + download do
-# modelo paraphrase-multilingual-MiniLM-L12-v2). Sem ele, HybridRetriever
-# opera só com BM25 e expõe dense_available=False; ver ETAPA4R_RELATORIO.md.
+sentence-transformers==3.4.1
