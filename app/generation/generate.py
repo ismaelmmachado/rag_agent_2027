@@ -106,7 +106,13 @@ def generate_answer(
     # 4. Fallback determinístico: passagem mais relevante do contexto limpo
     #    (sobreposição lexical simples — grounded, sem invenção)
     import re as _re
-    q_tokens = set(_re.sub(r"[^a-z0-9à-ü ]", "", question.lower()).split())
+    STOP_WORDS = {"o", "a", "os", "as", "um", "uma", "de", "do", "da", "em", "no", "na", "com", "por", "para", "que", "se", "como", "e", "é", "está"}
+    q_tokens = set(_re.sub(r"[^a-z0-9à-ü ]", "", question.lower()).split()) - STOP_WORDS
+    
+    # Se a pergunta ficou vazia após remover stop words, usa os tokens originais
+    if not q_tokens:
+        q_tokens = set(_re.sub(r"[^a-z0-9à-ü ]", "", question.lower()).split())
+
     melhor, score = None, 0
     for c in limpos:
         tokens = set(_re.sub(r"[^a-z0-9à-ü ]", "", c["content"].lower()).split())
@@ -114,7 +120,10 @@ def generate_answer(
         if overlap > score:
             melhor, score = c, overlap
 
-    if melhor is None or score == 0:
+    # Threshold de segurança (Etapa 3): só responde se sobreposição significativa
+    # Pelo menos 2 tokens significativos ou 30% da pergunta
+    threshold = max(2, int(len(q_tokens) * 0.3))
+    if melhor is None or score < threshold or score == 0:
         return {
             "answer": "Não encontrei esta informação nos documentos.",
             "citations": [],

@@ -7,7 +7,8 @@ class CostLimitExceeded(Exception):
     pass
 
 def count_tokens(text: str) -> int:
-    return len(tiktoken.encode(text))
+    encoding = tiktoken.get_encoding("cl100k_base")
+    return len(encoding.encode(text))
 
 # Tabela de preços reais por modelo (USD por 1K tokens) — Etapa 8 do plano de correção.
 # Fonte: páginas públicas de preços dos provedores. Ajuste conforme contrato vigente.
@@ -17,6 +18,12 @@ MODEL_PRICES = {
     "gpt-4o": {"input": 0.0025 / 1000, "output": 0.01 / 1000},
     # OpenRouter free models custam 0 ao usuário, mas declaramos o preço de tabela 0
     "openrouter/free": {"input": 0.0, "output": 0.0},
+    # Fallback determinístico e recusas locais (Etapa 3/8)
+    "deterministico-grounded": {"input": 0.0, "output": 0.0},
+    "recusa-sem-relevancia": {"input": 0.0, "output": 0.0},
+    "recusa-sem-contexto": {"input": 0.0, "output": 0.0},
+    # Modelo genérico para LLM em testes ou produção
+    "llm": {"input": 0.00015 / 1000, "output": 0.00060 / 1000},
 }
 
 

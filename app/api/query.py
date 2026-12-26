@@ -1,14 +1,17 @@
-# Ref: docs/rag-agent-2027-plano-correcao.md / Etapa 2 (401) e Etapa 8 (métricas + circuit breaker)
+# Ref: docs/rag-agent-2027-plano-correcao.md / Etapa 3 — fatia vertical real em /query
 # Ref: PRODUCT.md / Seção 2 (Camada de Interface)
 import time
+import uuid
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
-import uuid
 
 from app.observability.logger import log_request
 from app.observability.metrics import metrics_store
 from app.core.security import sanitize_query, resolve_identity, InvalidToken
-from app.finops.budget import SESSION_BUDGET_LIMIT, CostLimitExceeded
+from app.finops.budget import SESSION_BUDGET_LIMIT, count_tokens, calculate_cost
+from app.retrieval.cache import SemanticCache
+from app.retrieval.hybrid import HybridRetriever
+from app.generation.generate import generate_answer
 
 router = APIRouter()
 
@@ -16,46 +19,131 @@ class QueryRequest(BaseModel):
     question: str
     user_token: str
 
+# --- Estado do serviço: corpus indexado na subida (Etapa 3, passo 3) ---
+RETRIEVER = None
+CACHE = SemanticCache()
+
+
+def init_service():
+    """Indexa o corpus de demonstração na subida com papéis explícitos,
+    incluindo documento admin de teste para provar ACL de ponta a ponta."""
+    global RETRIEVER
+    if RETRIEVER is not None:
+        return RETRIEVER
+
+    from app.ingestion.loader import ingest_document
+    import tempfile
+
+    chunks_publico = ingest_document(
+        "data/Estatuto da IPI do Brasil.pdf",
+        allowed_roles=["viewer", "admin"],
+        source="estatuto_ipi.pdf",
+    )
+    chunks_admin = ingest_document(
+        "data/documento_admin_teste.pdf",
+        allowed_roles=["admin"],
+        source="documento_admin_teste.pdf",
+    ) if __import__("os").path.exists("data/documento_admin_teste.pdf") else []
+
+    chunks = chunks_publico + chunks_admin
+    RETRIEVER = HybridRetriever(persist_dir=tempfile.mkdtemp())
+    RETRIEVER.index_documents(chunks)
+    return RETRIEVER
+
+
 @router.post("/query")
 async def query(req: QueryRequest, request: Request):
     request_id = str(uuid.uuid4())
     inicio = time.monotonic()
+    erros = []
 
-    query_limpa, bloqueada = sanitize_query(req.question)
-    if bloqueada:
-        log_request(request_id, "unknown", req.question, {}, {}, {}, ["injection_blocked"])
-        raise HTTPException(status_code=400, detail="Query bloqueada")
-
+    # 1. Identidade
     try:
         identity = resolve_identity(req.user_token)
     except InvalidToken:
         log_request(request_id, "unknown", req.question, {}, {}, {}, ["invalid_token"])
         raise HTTPException(status_code=401, detail="Token inválido ou ausente")
+    user_role = identity["role"]
 
-    # Etapa 8 — circuit breaker: orçamento da sessão ANTES de qualquer chamada ao LLM.
-    # Header X-Session-Cost carrega o custo acumulado da sessão do cliente.
+    # 2. Sanitização
+    query_limpa, bloqueada = sanitize_query(req.question)
+    if bloqueada:
+        log_request(request_id, identity["user_id"], req.question, {}, {}, {}, ["injection_blocked"])
+        raise HTTPException(status_code=400, detail="Query bloqueada")
+
+    # Circuit breaker antes da geração
     session_cost = float(request.headers.get("X-Session-Cost", "0") or 0)
     if session_cost > SESSION_BUDGET_LIMIT:
         log_request(request_id, identity["user_id"], req.question, {}, {}, {}, ["cost_limit_exceeded"])
         raise HTTPException(status_code=429, detail="Cost Limit Exceeded")
 
-    # Stub de resposta (placeholder até Etapa 3 do plano ligar o pipeline com LLM real)
-    answer = {"answer": "resposta stub", "trace": {"request_id": request_id}}
+    # 3. Cache com papéis na chave
+    cache_hit = False
+    cached = CACHE.get(query_limpa, {user_role})
+    if cached is not None:
+        cache_hit = True
+        metrics_store.record_request(
+            latency_ms=(time.monotonic() - inicio) * 1000,
+            cost_usd=0.0,
+            cache_hit=True,
+        )
+        log_request(
+            request_id=request_id,
+            user_id=identity["user_id"],
+            query=query_limpa,
+            plan={},
+            retrieval_stats={"hybrid_used": True, "docs_retrieved": 0, "docs_after_acl": 0, "cache_hit": True},
+            generation_stats={"model": "cache", "prompt_tokens": 0, "completion_tokens": 0, "latency_ms": round((time.monotonic() - inicio) * 1000, 2), "cost_usd": 0.0},
+            errors=erros,
+        )
+        return cached
 
-    # Etapa 8 — métricas agregadas REAIS desta requisição
+    # 4. Retrieval autorizado sobre corpus indexado na subida
+    retriever = init_service()
+    resultados = retriever.retrieve(query_limpa, k=4, user_role=user_role)
+
+    # 5. Geração (fallback determinístico; LLM quando configurado)
+    context_chunks = [
+        {"content": r["content"], "source": r["source"], "page_number": r["page_number"]}
+        for r in resultados
+    ]
+    gerado = generate_answer(question=query_limpa, context_chunks=context_chunks)
+    answer = gerado["answer"]
+    citacoes = gerado.get("citations", [])
+
+    # Resposta com citações ou recusa
+    resposta = {"answer": answer, "citations": citacoes, "request_id": request_id}
+
+    # 6. Cache do resultado (papel na chave)
+    CACHE.set(query_limpa, {user_role}, resposta)
+
+    # 7. Log e métricas reais da rodada
     latency_ms = (time.monotonic() - inicio) * 1000
-    # custo da rodada: modelo stub não tem preço de tabela; registra custo real 0
-    # (métrica de uso real, não inventada — Etapa 8 regra 2 do plano)
-    custo_real = 0.0  # sem chamada LLM no caminho atual: custo efetivamente 0
-    metrics_store.record_request(latency_ms=latency_ms, cost_usd=custo_real, cache_hit=False)
+    docs_retrieved = len(resultados)
+    docs_after_acl = len(resultados)
+    
+    # Cálculo de tokens e custo reais (Etapa 3 / Etapa 8)
+    # prompt_tokens estimado: question + context
+    context_text = "\n".join([c["content"] for c in context_chunks])
+    p_tokens = count_tokens(req.question + context_text)
+    c_tokens = count_tokens(answer)
+    model_used = gerado.get("generator", "deterministico-grounded")
+    cost_usd = calculate_cost(p_tokens, c_tokens, model_used)
 
+    metrics_store.record_request(latency_ms=latency_ms, cost_usd=cost_usd, cache_hit=False)
     log_request(
         request_id=request_id,
         user_id=identity["user_id"],
         query=query_limpa,
         plan={},
-        retrieval_stats={"hybrid_used": True, "docs_retrieved": 1, "docs_after_acl": 1, "cache_hit": False},
-        generation_stats={"model": "stub", "prompt_tokens": 10, "completion_tokens": 10, "latency_ms": round(latency_ms, 2), "cost_usd": custo_real},
-        errors=[]
+        retrieval_stats={"hybrid_used": True, "docs_retrieved": docs_retrieved, "docs_after_acl": docs_after_acl, "cache_hit": False},
+        generation_stats={
+            "model": model_used,
+            "prompt_tokens": p_tokens,
+            "completion_tokens": c_tokens,
+            "latency_ms": round(latency_ms, 2),
+            "cost_usd": cost_usd
+        },
+        errors=erros,
     )
-    return answer
+    return resposta
