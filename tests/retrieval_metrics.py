@@ -2,6 +2,7 @@
 import json
 from app.ingestion.loader import ingest_document
 from app.retrieval.hybrid import HybridRetriever
+from app.generation.generate import generate_answer
 import tempfile
 
 CORPUS_SOURCES = {
