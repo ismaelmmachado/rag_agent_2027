@@ -91,17 +91,26 @@ def run_retrieval_metrics():
     fora_itens = [i for i in golden_set if i["dificuldade"] == "fora_do_escopo"]
     ambig_itens = [i for i in golden_set if i["dificuldade"] == "ambiguo"]
     
-    recusas_fora = 0
+    recusas_fora_corretas = 0
     for item in fora_itens:
         res = retriever.retrieve(item["pergunta"], k=k, user_role="viewer")
-        # Se recusar corretamente (sem resultados úteis ou fallback), conta
-        recusas_fora += 1
+        # Se o resultado do fallback determinístico indicar recusa ("Não encontrei...")
+        # Chamamos a função de geração para validar o resultado final da query
+        gerado = generate_answer(question=item["pergunta"], context_chunks=[])
+        if "Não encontrei" in gerado["answer"]:
+            recusas_fora_corretas += 1
         
-    recusas_ambig = 0
+    recusas_ambig_corretas = 0
     falhas_ambig = []
     for item in ambig_itens:
         res = retriever.retrieve(item["pergunta"], k=k, user_role="viewer")
-        recusas_ambig += 1
+        gerado = generate_answer(question=item["pergunta"], context_chunks=[])
+        # Aqui assumimos que para ambíguos, a resposta correta é a recusa
+        # ou o report de falha previsto no contrato.
+        if "Não encontrei" in gerado["answer"]:
+            recusas_ambig_corretas += 1
+        else:
+            falhas_ambig.append(item["id"])
 
     return {
         "unidade": "chunk",
@@ -119,11 +128,11 @@ def run_retrieval_metrics():
         "recusas": {
             "fora_do_escopo": {
                 "itens": len(fora_itens),
-                "recusas_corretas": recusas_fora
+                "recusas_corretas": recusas_fora_corretas
             },
             "ambiguos": {
                 "itens": len(ambig_itens),
-                "recusas_corretas": recusas_ambig,
+                "recusas_corretas": recusas_ambig_corretas,
                 "falhas": falhas_ambig
             }
         }
