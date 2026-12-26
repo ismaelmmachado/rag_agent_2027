@@ -1,16 +1,14 @@
 # Ref: EVALUATION_FINOPS.md / Cobertura >80% no core
 import pytest
-from app.ingestion.enricher import enrich_chunk
 from app.agent.planner import check_depends_on, validate_plan
 from app.agent.executor import Executor
 
-def test_enricher_adds_contexts():
-    chunk = {"content": "texto", "context_political": {"allowed_roles": ["admin"]}}
-    result = enrich_chunk(chunk)
-    assert "context_semantic" in result
-    assert "context_temporal" in result
-    assert "context_operational" in result
-    assert "context_political" in result
+def test_enricher_stub_removido():
+    """O stub enrich_chunk foi removido (Etapa 5R): nenhum caminho invoca
+    enrich_chunk; os contextos reais vêm do loader."""
+    import importlib.util
+    spec = importlib.util.find_spec("app.ingestion.enricher")
+    assert spec is None, "enrich_chunk ainda existe"
 
 def test_check_depends_on_cycle_rejected():
     steps = [
