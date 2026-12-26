@@ -126,8 +126,8 @@ def generate_answer(
             melhor, score = c, overlap
 
     # Threshold de segurança (Etapa 3): só responde se sobreposição significativa
-    # Pelo menos 3 tokens significativos ou 50% da pergunta
-    threshold = max(3, int(len(q_tokens) * 0.5))
+    # Pelo menos 3 tokens significativos ou 30% da pergunta
+    threshold = max(3, int(len(q_tokens) * 0.3))
     if melhor is None or score < threshold or score == 0:
         return {
             "answer": "Não encontrei esta informação nos documentos.",
