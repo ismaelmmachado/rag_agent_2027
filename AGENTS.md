@@ -48,6 +48,16 @@ Este repositório é trabalhado por dois agentes e um dono. O GitHub é a fonte 
 - Sem segredo no repositório. Sem chamada real de LLM em teste.
 - Antes de declarar a etapa concluída, rodar a suíte completa e `python3 scripts/check_readme.py`.
 
+### Checkpoints
+
+Trabalho em passos pequenos e visíveis. Erro descoberto no checkpoint custa minutos; erro descoberto no fechamento custa a etapa.
+
+- **PR draft aberto no início da etapa**, assim que a branch nasce — não no fim. Cada push roda o CI e o vermelho aparece cedo, para todo mundo, sem depender de relato.
+- **Um commit por bloqueante ou subtarefa, com push imediato.** Não acumular correções num commit só: é assim que uma correção apaga outra sem ninguém ver.
+- **Comentário de checkpoint na issue ao fim de cada bloqueante:** o que foi feito, comando rodado e saída real. Poucas linhas bastam; número sem comando não vale.
+- **Parada obrigatória se a suíte regredir** em relação ao checkpoint anterior: parar e reportar na issue, sem seguir corrigindo por cima do estrago.
+- **Checkpoint é visibilidade, não aprovação.** A validação de Zeus segue no fechamento da etapa, sobre o PR completo.
+
 ### Comandos
 
 - Suíte: `pytest tests/ --cov=app --cov-report=term-missing --cov-fail-under=80` (o mesmo comando do CI).
