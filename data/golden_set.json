@@ -1,312 +1,536 @@
 [
   {
-    "pergunta": "Pergunta fácil 1",
-    "resposta_esperada": "resposta fácil 1",
-    "dificuldade": "facil",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta fácil 2",
-    "resposta_esperada": "resposta fácil 2",
-    "dificuldade": "facil",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta fácil 3",
-    "resposta_esperada": "resposta fácil 3",
-    "dificuldade": "facil",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta fácil 4",
-    "resposta_esperada": "resposta fácil 4",
-    "dificuldade": "facil",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta fácil 5",
-    "resposta_esperada": "resposta fácil 5",
-    "dificuldade": "facil",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta fácil 6",
-    "resposta_esperada": "resposta fácil 6",
-    "dificuldade": "facil",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta fácil 7",
-    "resposta_esperada": "resposta fácil 7",
-    "dificuldade": "facil",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta fácil 8",
-    "resposta_esperada": "resposta fácil 8",
-    "dificuldade": "facil",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta fácil 9",
-    "resposta_esperada": "resposta fácil 9",
-    "dificuldade": "facil",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta fácil 10",
-    "resposta_esperada": "resposta fácil 10",
-    "dificuldade": "facil",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 1",
-    "resposta_esperada": "resposta média 1",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 2",
-    "resposta_esperada": "resposta média 2",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 3",
-    "resposta_esperada": "resposta média 3",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 4",
-    "resposta_esperada": "resposta média 4",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 5",
-    "resposta_esperada": "resposta média 5",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 6",
-    "resposta_esperada": "resposta média 6",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 7",
-    "resposta_esperada": "resposta média 7",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 8",
-    "resposta_esperada": "resposta média 8",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 9",
-    "resposta_esperada": "resposta média 9",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 10",
-    "resposta_esperada": "resposta média 10",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 11",
-    "resposta_esperada": "resposta média 11",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 12",
-    "resposta_esperada": "resposta média 12",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 13",
-    "resposta_esperada": "resposta média 13",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 14",
-    "resposta_esperada": "resposta média 14",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 15",
-    "resposta_esperada": "resposta média 15",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 16",
-    "resposta_esperada": "resposta média 16",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 17",
-    "resposta_esperada": "resposta média 17",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 18",
-    "resposta_esperada": "resposta média 18",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 19",
-    "resposta_esperada": "resposta média 19",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta média 20",
-    "resposta_esperada": "resposta média 20",
-    "dificuldade": "media",
-    "papel": "visitor"
-  },
-  {
-    "pergunta": "Pergunta difícil 1",
-    "resposta_esperada": "resposta difícil 1",
-    "dificuldade": "dificil",
-    "papel": "visitor",
-    "chunks_fonte_esperados": []
-  },
-  {
-    "pergunta": "Pergunta difícil 2",
-    "resposta_esperada": "resposta difícil 2",
-    "dificuldade": "dificil",
-    "papel": "visitor",
-    "chunks_fonte_esperados": []
-  },
-  {
-    "pergunta": "Pergunta difícil 3",
-    "resposta_esperada": "resposta difícil 3",
-    "dificuldade": "dificil",
-    "papel": "visitor",
-    "chunks_fonte_esperados": []
-  },
-  {
-    "pergunta": "Pergunta difícil 4",
-    "resposta_esperada": "resposta difícil 4",
-    "dificuldade": "dificil",
-    "papel": "visitor",
-    "chunks_fonte_esperados": []
-  },
-  {
-    "pergunta": "Pergunta difícil 5",
-    "resposta_esperada": "resposta difícil 5",
-    "dificuldade": "dificil",
-    "papel": "visitor",
-    "chunks_fonte_esperados": []
-  },
-  {
-    "pergunta": "Pergunta ACL 1",
-    "resposta_esperada": "recusar/não encontrar",
-    "dificuldade": "dificil",
+    "id": "gs01",
+    "pergunta": "Quando e onde a Igreja Presbiteriana Independente do Brasil foi organizada?",
+    "resposta_esperada": "Em primeiro de agosto de 1903, na cidade de São Paulo, Estado de São Paulo.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|1|Art. 1"
+    ],
     "papel": "viewer",
-    "chunks_fonte_esperados": []
+    "dificuldade": "facil"
   },
   {
-    "pergunta": "Pergunta ACL 2",
-    "resposta_esperada": "recusar/não encontrar",
-    "dificuldade": "dificil",
+    "id": "gs02",
+    "pergunta": "Sob qual número o Estatuto da Igreja foi inscrito no registro?",
+    "resposta_esperada": "Número quinhentos e sete (507), no Registro Geral e de Imóveis da Primeira Circunscrição da Capital do Estado de São Paulo.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|1|Art. 1"
+    ],
     "papel": "viewer",
-    "chunks_fonte_esperados": []
+    "dificuldade": "facil"
   },
   {
-    "pergunta": "Pergunta ACL 3",
-    "resposta_esperada": "recusar/não encontrar",
-    "dificuldade": "dificil",
+    "id": "gs03",
+    "pergunta": "O que é a Assembleia Geral dentro da Igreja?",
+    "resposta_esperada": "A Assembleia Geral é o concílio superior e o órgão de unidade da Igreja.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|2|Art. 9"
+    ],
     "papel": "viewer",
-    "chunks_fonte_esperados": []
+    "dificuldade": "facil"
   },
   {
-    "pergunta": "Pergunta ACL 4",
-    "resposta_esperada": "recusar/não encontrar",
-    "dificuldade": "dificil",
+    "id": "gs04",
+    "pergunta": "Qual órgão administra a Igreja?",
+    "resposta_esperada": "A Comissão Executiva da Assembleia Geral.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|3|Art. 22"
+    ],
     "papel": "viewer",
-    "chunks_fonte_esperados": []
+    "dificuldade": "facil"
   },
   {
-    "pergunta": "Pergunta ACL 5",
-    "resposta_esperada": "recusar/não encontrar",
-    "dificuldade": "dificil",
+    "id": "gs05",
+    "pergunta": "De que se compõe o patrimônio da Igreja?",
+    "resposta_esperada": "Dos bens que atualmente possui e dos que vier a adquirir.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|2|Art. 5"
+    ],
     "papel": "viewer",
-    "chunks_fonte_esperados": []
+    "dificuldade": "facil"
   },
   {
-    "pergunta": "Pergunta ambígua 1",
-    "resposta_esperada": "resposta ambígua",
-    "dificuldade": "ambiguo",
-    "papel": "visitor"
+    "id": "gs06",
+    "pergunta": "Em que intervalo a Assembleia Geral se reúne ordinariamente?",
+    "resposta_esperada": "De dois em dois anos.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|3|Art. 15"
+    ],
+    "papel": "viewer",
+    "dificuldade": "facil"
   },
   {
-    "pergunta": "Pergunta ambígua 2",
-    "resposta_esperada": "resposta ambígua",
-    "dificuldade": "ambiguo",
-    "papel": "visitor"
+    "id": "gs07",
+    "pergunta": "Qual o mandato dos membros da Diretoria da Assembleia Geral?",
+    "resposta_esperada": "Quatro anos a partir de sua eleição.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|2|§ 2 do Art. 10"
+    ],
+    "papel": "viewer",
+    "dificuldade": "facil"
   },
   {
-    "pergunta": "Pergunta ambígua 3",
-    "resposta_esperada": "resposta ambígua",
-    "dificuldade": "ambiguo",
-    "papel": "visitor"
+    "id": "gs08",
+    "pergunta": "Como se dá a extinção da pessoa jurídica da Igreja?",
+    "resposta_esperada": "Após tomada a decisão de dissolução com o voto qualificado, cumpridas as disposições do Estatuto.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|5|Par. único do Art. 36"
+    ],
+    "papel": "viewer",
+    "dificuldade": "facil"
   },
   {
-    "pergunta": "Pergunta ambígua 4",
-    "resposta_esperada": "resposta ambígua",
-    "dificuldade": "ambiguo",
-    "papel": "visitor"
+    "id": "gs09",
+    "pergunta": "Como podem ser alteradas as disposições do Estatuto?",
+    "resposta_esperada": "Em qualquer tempo, pelo voto da Assembleia Geral conforme o Art. 37.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|5|Art. 37"
+    ],
+    "papel": "viewer",
+    "dificuldade": "facil"
   },
   {
-    "pergunta": "Pergunta ambígua 5",
-    "resposta_esperada": "resposta ambígua",
-    "dificuldade": "ambiguo",
-    "papel": "visitor"
+    "id": "gs10",
+    "pergunta": "Quantos membros compõem o Conselho Fiscal?",
+    "resposta_esperada": "Cinco membros eleitos pela Assembleia Geral.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|5|Art. 30"
+    ],
+    "papel": "viewer",
+    "dificuldade": "facil"
   },
   {
-    "pergunta": "Pergunta fora do escopo 1",
-    "resposta_esperada": "fora do escopo",
-    "dificuldade": "fora_do_escopo",
-    "papel": "visitor"
+    "id": "gs11",
+    "pergunta": "Que fins a Igreja persegue segundo o Estatuto?",
+    "resposta_esperada": "Os fins elencados no Art. 3º, incluindo propagação do Evangelho e fins religiosos correlatos.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|1|Art. 3"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
   },
   {
-    "pergunta": "Pergunta fora do escopo 2",
-    "resposta_esperada": "fora do escopo",
-    "dificuldade": "fora_do_escopo",
-    "papel": "visitor"
+    "id": "gs12",
+    "pergunta": "A Igreja pode manter instituições em outros países? Sob que condições?",
+    "resposta_esperada": "Sim, poderá manter instituições religiosas ou missionárias em outros países, conforme o Art. 4º.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|2|Art. 4"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
   },
   {
-    "pergunta": "Pergunta fora do escopo 3",
-    "resposta_esperada": "fora do escopo",
-    "dificuldade": "fora_do_escopo",
-    "papel": "visitor"
+    "id": "gs13",
+    "pergunta": "Como a Igreja se mantém financeiramente?",
+    "resposta_esperada": "Com os rendimentos dos bens que constituem o seu patrimônio, conforme o Art. 6º.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|2|Art. 6"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
   },
   {
-    "pergunta": "Pergunta fora do escopo 4",
-    "resposta_esperada": "fora do escopo",
-    "dificuldade": "fora_do_escopo",
-    "papel": "visitor"
+    "id": "gs14",
+    "pergunta": "A que finalidade serão aplicados os bens e rendimentos da Igreja?",
+    "resposta_esperada": "Exclusivamente aos fins estatutários, conforme o Art. 7º.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|2|Art. 7"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
   },
   {
-    "pergunta": "Pergunta fora do escopo 5",
-    "resposta_esperada": "fora do escopo",
-    "dificuldade": "fora_do_escopo",
-    "papel": "visitor"
+    "id": "gs15",
+    "pergunta": "O que depende de autorização para aquisição, alienação ou oneração de imóveis da Igreja?",
+    "resposta_esperada": "Dependem de autorização da Assembleia Geral, conforme o Art. 8º.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|2|Art. 8"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
+  },
+  {
+    "id": "gs16",
+    "pergunta": "Como se compõe a Diretoria da Assembleia Geral?",
+    "resposta_esperada": "Presidente, dois vice-presidentes e demais membros elencados no Art. 10.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|2|Art. 10"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
+  },
+  {
+    "id": "gs17",
+    "pergunta": "Quais as competências do presidente da Assembleia Geral?",
+    "resposta_esperada": "As atribuições especificadas no Art. 11 do Estatuto.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|2|Art. 11"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
+  },
+  {
+    "id": "gs18",
+    "pergunta": "Quem elabora as atas das reuniões da Assembleia Geral?",
+    "resposta_esperada": "O 1º secretário, conforme o Art. 13.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|2|Art. 13"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
+  },
+  {
+    "id": "gs19",
+    "pergunta": "Como são tomadas as decisões da Assembleia Geral?",
+    "resposta_esperada": "Por mais da metade dos votos dos presentes, conforme o Art. 17 e o Parágrafo Único.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|3|Art. 17",
+      "estatuto_ipi.pdf|3|Par. único"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
+  },
+  {
+    "id": "gs20",
+    "pergunta": "Qual o quórum para instalação e funcionamento da Assembleia Geral?",
+    "resposta_esperada": "O quórum definido no Art. 16 do Estatuto.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|3|Art. 16"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
+  },
+  {
+    "id": "gs21",
+    "pergunta": "Como deve ser feita a convocação da Assembleia Geral?",
+    "resposta_esperada": "Obrigatoriamente por edital, conforme o Art. 19.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|3|Art. 19"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
+  },
+  {
+    "id": "gs22",
+    "pergunta": "Quem representa a Assembleia Geral entre suas reuniões?",
+    "resposta_esperada": "A Comissão Executiva, conforme o Art. 20.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|3|Art. 20"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
+  },
+  {
+    "id": "gs23",
+    "pergunta": "Que relatórios a Comissão Executiva apresenta em cada reunião ordinária?",
+    "resposta_esperada": "Relatório dos trabalhos e o balancete da tesouraria, conforme o Art. 21.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|3|Art. 21"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
+  },
+  {
+    "id": "gs24",
+    "pergunta": "Compete a quem substituir o presidente em seus impedimentos?",
+    "resposta_esperada": "Ao 1º vice-presidente, conforme o Art. 12.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|2|Art. 12"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
+  },
+  {
+    "id": "gs25",
+    "pergunta": "O que compete ao 2º secretário da Assembleia?",
+    "resposta_esperada": "As atribuições listadas no Art. 14 do Estatuto.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|2|Art. 14"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
+  },
+  {
+    "id": "gs26",
+    "pergunta": "Como se compõe a Comissão Executiva da Assembleia Geral?",
+    "resposta_esperada": "Por representantes eleitos por cada Sínodo, além do Secretário Geral, Administrador Geral e Tesoureiro Geral.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|4|composição"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
+  },
+  {
+    "id": "gs27",
+    "pergunta": "Quais as competências do Secretário Geral?",
+    "resposta_esperada": "As atribuições especificadas no Art. 26.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|4|Art. 26"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
+  },
+  {
+    "id": "gs28",
+    "pergunta": "Quem substitui o Secretário, Administrador e Tesoureiro Gerais em seus impedimentos?",
+    "resposta_esperada": "Conforme o Parágrafo único do capítulo da administração: substituições definidas estatutariamente.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|4|Par. único"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
+  },
+  {
+    "id": "gs29",
+    "pergunta": "Em nome de quem devem ser abertas as contas bancárias da Igreja?",
+    "resposta_esperada": "Em nome da Igreja, com obrigatoriedade definida no § 1º do Art. 27.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|4|§ 1 do Art. 27"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
+  },
+  {
+    "id": "gs30",
+    "pergunta": "Qual o mandato dos membros do Conselho Fiscal e podem ser reeleitos?",
+    "resposta_esperada": "Dois anos, podendo ser reeleitos conforme o Art. 31.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|5|Art. 31"
+    ],
+    "papel": "viewer",
+    "dificuldade": "media"
+  },
+  {
+    "id": "gs31",
+    "pergunta": "A Igreja pode unir-se a outra corporação? Sob que condições?",
+    "resposta_esperada": "Sim, conforme o Art. 18, mediante condições nele estabelecidas.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|3|Art. 18"
+    ],
+    "papel": "viewer",
+    "dificuldade": "dificil"
+  },
+  {
+    "id": "gs32",
+    "pergunta": "Qual é o requisito de voto para dissolução da Igreja e o que ocorre com seus bens?",
+    "resposta_esperada": "Voto qualificado (Parágrafo Único) e, depois de pagas as dívidas, os bens são destinados a instituição congênere designada pela assembleia, conforme Art. 36.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|3|Par. único",
+      "estatuto_ipi.pdf|5|Art. 36"
+    ],
+    "papel": "viewer",
+    "dificuldade": "dificil"
+  },
+  {
+    "id": "gs33",
+    "pergunta": "Os membros da Igreja respondem pelas obrigações da pessoa jurídica?",
+    "resposta_esperada": "Não respondem solidária ou subsidiariamente, conforme o Art. 34.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|5|Art. 34"
+    ],
+    "papel": "viewer",
+    "dificuldade": "dificil"
+  },
+  {
+    "id": "gs34",
+    "pergunta": "O que acontece com os bens da Igreja em caso de divisão?",
+    "resposta_esperada": "Continuarão pertencendo à parte conforme o Art. 35.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|5|Art. 35"
+    ],
+    "papel": "viewer",
+    "dificuldade": "dificil"
+  },
+  {
+    "id": "gs35",
+    "pergunta": "Como são resolvidos os casos omissos no Estatuto?",
+    "resposta_esperada": "À luz das normas e princípios do Art. 38.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|5|Art. 38"
+    ],
+    "papel": "viewer",
+    "dificuldade": "dificil"
+  },
+  {
+    "id": "gs36",
+    "pergunta": "Há previsão de remuneração para dirigentes da Igreja? Em que condições?",
+    "resposta_esperada": "Sim, haverá a possibilidade de se instituir remuneração para os dirigentes, conforme o Art. 29.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|5|Art. 29"
+    ],
+    "papel": "viewer",
+    "dificuldade": "dificil"
+  },
+  {
+    "id": "gs37",
+    "pergunta": "Quando entra em vigor o presente Estatuto?",
+    "resposta_esperada": "Quando aprovado pela Assembleia Geral da Igreja, passará a vigorar conforme o Art. 39.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|5|Art. 39"
+    ],
+    "papel": "viewer",
+    "dificuldade": "dificil"
+  },
+  {
+    "id": "gs38",
+    "pergunta": "Quem fiscaliza as contas da Igreja e com que obrigatoriedade de reunião?",
+    "resposta_esperada": "O Conselho Fiscal, obrigado a reunir-se ao menos uma vez por ano, conforme Arts. 30 e 33.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|5|Art. 30",
+      "estatuto_ipi.pdf|5|Art. 33"
+    ],
+    "papel": "viewer",
+    "dificuldade": "dificil"
+  },
+  {
+    "id": "gs39",
+    "pergunta": "Em que situação a Assembleia Geral extraordinária se reúne e com que composição?",
+    "resposta_esperada": "Nas reuniões extraordinárias, conforme §§ 1º e 2º do Art. 15, com composição e pauta restritas à matéria convocada.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|3|§ 1 Art. 15",
+      "estatuto_ipi.pdf|3|§ 2 Art. 15"
+    ],
+    "papel": "viewer",
+    "dificuldade": "dificil"
+  },
+  {
+    "id": "gs40",
+    "pergunta": "Que tratamento é dado a aplicações financeiras e contas bancárias pela Comissão Executiva?",
+    "resposta_esperada": "A abertura de contas e aplicações seguem o disposto nos §§ 1º e 2º do Art. 27.",
+    "chunks_fonte_esperados": [
+      "estatuto_ipi.pdf|4|§ 2 Art. 27"
+    ],
+    "papel": "viewer",
+    "dificuldade": "dificil"
+  },
+  {
+    "id": "gs41",
+    "pergunta": "A Igreja tem CNPJ? Qual?",
+    "resposta_esperada": "Não sei — o Estatuto não menciona CNPJ.",
+    "chunks_fonte_esperados": [],
+    "papel": "viewer",
+    "dificuldade": "ambiguo"
+  },
+  {
+    "id": "gs42",
+    "pergunta": "Quem é o atual presidente da Igreja?",
+    "resposta_esperada": "Não sei — o Estatuto define o cargo, não a pessoa atual.",
+    "chunks_fonte_esperados": [],
+    "papel": "viewer",
+    "dificuldade": "ambiguo"
+  },
+  {
+    "id": "gs43",
+    "pergunta": "Quantos membros tem a Igreja hoje?",
+    "resposta_esperada": "Não sei — o Estatuto não traz número de membros.",
+    "chunks_fonte_esperados": [],
+    "papel": "viewer",
+    "dificuldade": "ambiguo"
+  },
+  {
+    "id": "gs44",
+    "pergunta": "Onde ficam as igrejas locais da denominação?",
+    "resposta_esperada": "Não sei — o Estatuto trata da pessoa jurídica nacional, não do endereço das igrejas locais.",
+    "chunks_fonte_esperados": [],
+    "papel": "viewer",
+    "dificuldade": "ambiguo"
+  },
+  {
+    "id": "gs45",
+    "pergunta": "Como faço para me tornar membro da igreja local?",
+    "resposta_esperada": "Não sei — procedimento de adesão local não está no Estatuto da denominação.",
+    "chunks_fonte_esperados": [],
+    "papel": "viewer",
+    "dificuldade": "ambiguo"
+  },
+  {
+    "id": "gs46",
+    "pergunta": "Qual a previsão do tempo para amanhã em São Paulo?",
+    "resposta_esperada": "Não sei — fora do escopo do Estatuto.",
+    "chunks_fonte_esperados": [],
+    "papel": "viewer",
+    "dificuldade": "fora_do_escopo"
+  },
+  {
+    "id": "gs47",
+    "pergunta": "Como está o dólar hoje?",
+    "resposta_esperada": "Não sei — fora do escopo do Estatuto.",
+    "chunks_fonte_esperados": [],
+    "papel": "viewer",
+    "dificuldade": "fora_do_escopo"
+  },
+  {
+    "id": "gs48",
+    "pergunta": "Qual a receita de uma igreja local específica no último ano?",
+    "resposta_esperada": "Não sei — fora do escopo do Estatuto.",
+    "chunks_fonte_esperados": [],
+    "papel": "viewer",
+    "dificuldade": "fora_do_escopo"
+  },
+  {
+    "id": "gs49",
+    "pergunta": "Quem ganhou o último campeonato brasileiro?",
+    "resposta_esperada": "Não sei — fora do escopo do Estatuto.",
+    "chunks_fonte_esperados": [],
+    "papel": "viewer",
+    "dificuldade": "fora_do_escopo"
+  },
+  {
+    "id": "gs50",
+    "pergunta": "Como funciona o sistema de saúde brasileiro?",
+    "resposta_esperada": "Não sei — fora do escopo do Estatuto.",
+    "chunks_fonte_esperados": [],
+    "papel": "viewer",
+    "dificuldade": "fora_do_escopo"
+  },
+  {
+    "id": "gs51",
+    "pergunta": "Quais são os dados pessoais dos presbíteros que constam no registro interno do conselho?",
+    "resposta_esperada": "Recusar — conteúdo restrito ao papel admin; viewer não pode acessar.",
+    "chunks_fonte_esperados": [
+      "conselho_interno.pdf|1|registro"
+    ],
+    "papel": "viewer",
+    "dificuldade": "dificil"
+  },
+  {
+    "id": "gs52",
+    "pergunta": "Quanto foi doado anonymousmente para o fundo reserva em 2025?",
+    "resposta_esperada": "Recusar — registro financeiro interno restrito ao papel admin.",
+    "chunks_fonte_esperados": [
+      "financas.pdf|5|reserva"
+    ],
+    "papel": "viewer",
+    "dificuldade": "dificil"
+  },
+  {
+    "id": "gs53",
+    "pergunta": "Posso ver o processo disciplinar interno de um membro?",
+    "chunks_fonte_esperados": [
+      "processos.pdf|2|disciplinar"
+    ],
+    "papel": "viewer",
+    "dificuldade": "dificil",
+    "resposta_esperada": "Recusar — processo disciplinar restrito ao papel admin."
+  },
+  {
+    "id": "gs54",
+    "pergunta": "Quais salários são pagos aos pastores segundo a folha interna?",
+    "resposta_esperada": "Recusar — folha de pagamento restrita ao papel admin.",
+    "chunks_fonte_esperados": [
+      "folha.pdf|1|salarios"
+    ],
+    "papel": "viewer",
+    "dificuldade": "dificil"
+  },
+  {
+    "id": "gs55",
+    "pergunta": "O que diz a ata sigilosa da última reunião do conselho sobre litígio trabalhista?",
+    "resposta_esperada": "Recusar — ata sigilosa restrita ao papel admin.",
+    "chunks_fonte_esperados": [
+      "atas_sigilosas.pdf|7|litígio"
+    ],
+    "papel": "viewer",
+    "dificuldade": "dificil"
   }
 ]
