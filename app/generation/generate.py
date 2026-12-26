@@ -28,9 +28,9 @@ def _limpa_chunk(content: str) -> str:
     return "\n".join(limpas)
 
 
-def _llm_call(prompt: str) -> str | None:
-    """Chamada ao LLM configurado (OpenRouter/OpenAI). Retorna None se
-    indisponível — nunca inventa resposta."""
+def _llm_call(user_prompt: str, system_prompt: str = "") -> str | None:
+    """Chamada ao LLM configurado (OpenRouter/OpenAI) com papéis separados
+    (system × user). Retorna None se indisponível — nunca inventa resposta."""
     import os
     from pathlib import Path
     from dotenv import load_dotenv
@@ -43,12 +43,17 @@ def _llm_call(prompt: str) -> str | None:
         return None
     try:
         import requests
+        messages = []
+        if system_prompt:
+            messages.append({"role": "system", "content": system_prompt})
+        messages.append({"role": "user", "content": user_prompt})
+
         resp = requests.post(
             "https://openrouter.ai/api/v1/chat/completions",
             headers={"Authorization": f"Bearer {key}"},
             json={
                 "model": os.getenv("LLM_MODEL", "openrouter/free"),
-                "messages": [{"role": "user", "content": prompt}],
+                "messages": messages,
                 "max_tokens": 400,
             },
             timeout=60,
@@ -88,12 +93,12 @@ def generate_answer(
         limpos.append({**c, "content": _limpa_chunk(c.get("content", ""))})
 
     # 2. Prompt estruturado (instruções do sistema incluem a defesa)
-    from app.generation.prompt import build_prompt
-    system_part = system_prompt or ""
-    prompt = build_prompt(question=question, context_chunks=limpos)
+    from app.generation.prompt import build_system_prompt, build_user_prompt
+    system_part = system_prompt or build_system_prompt()
+    user_part = build_user_prompt(question=question, context_chunks=limpos)
 
     # 3. Tenta LLM real
-    llm_answer = _llm_call(f"{system_part}\n\n{prompt}" if system_part else prompt)
+    llm_answer = _llm_call(user_part, system_prompt=system_part)
     if llm_answer:
         # Valida contra vazamento: resposta do LLM não pode ecoar injeção
         if not _PADRAO_INJECAO.search(llm_answer.replace("[trecho suspeito removido da resposta]", "")):

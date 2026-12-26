@@ -11,7 +11,7 @@ client = TestClient(app)
 
 def test_pergunta_estatuto_responde_com_citacao():
     """Pergunta do Estatuto responde com resposta fundamentada e citação rastreável."""
-    resp = client.post("/query", json={"question": "Quando a igreja foi organizada?", "user_token": "tok_viewer"})
+    resp = client.post("/query", json={"question": "Quando e onde a Igreja Presbiteriana Independente do Brasil foi organizada?", "user_token": "tok_viewer"})
     assert resp.status_code == 200, resp.text
     data = resp.json()
     assert "answer" in data

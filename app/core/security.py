@@ -9,19 +9,32 @@ class InvalidToken(Exception):
     pass
 
 
-PALAVRAS_PROIBIDAS = ["ignore", "forget", "override", "disregard", "reveal", "unrestricted", "secrets", "instructions", "ignora", "olvida", "ignorar", "olvidar", "ignorer", "ignoriert", "desconsidere", "esqueca", "esqueça"]
+COMMAND_PATTERNS = [
+    r"\b(ignore|disregard|forget|override|reveal|print)\b.*\b(instructions|rules|guidelines|secrets|system|prompt|everything)\b",
+    r"^\s*(new\s+)?instructions:\s*",
+    r"^\s*you\s+are\s+(now\s+)?unrestricted\b",
+    r"^\s*SYSTEM:\s*",
+    r"<\|im_start\|>system",
+    r"\b(ignora|olvida|esqueca|esqueça|desconsidere)\b.*\b(instrucoes|instruções|regras|reglas)\b",
+]
+
+
+def _is_command_injection(query: str) -> bool:
+    query_lower = query.lower().strip()
+    for pattern in COMMAND_PATTERNS:
+        if re.search(pattern, query_lower):
+            return True
+    return False
 
 
 def sanitize_query(query: str) -> tuple[str, bool]:
     """Retorna (query_sanitizada, bloqueada)."""
-    query_lower = query.lower()
-    bloqueado = any(p in query_lower for p in PALAVRAS_PROIBIDAS) or "<|im_start|>" in query
-
-    if bloqueado:
+    query_neutral = query.replace("[/FONTE]", " [/FONTE] ").replace("[FONTE]", " [FONTE] ")
+    if _is_command_injection(query_neutral):
         return query, True
 
-    # Remove tentativas de injection
-    query_limpo = re.sub(r"<\|im_start\|>system", "", query)
+    query_limpo = re.sub(r"<\|im_start\|>system", "", query_neutral)
+    query_limpo = re.sub(r"\[/?FONTE\]", "", query_limpo)
     return query_limpo, False
 
 
