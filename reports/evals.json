@@ -1,7 +1,6 @@
 {
-  "faithfulness": 0.0,
-  "answer_relevance": 0.0,
-  "context_precision": 0.0,
-  "context_recall": 0.0,
-  "status": "placeholder-sem-credito"
+  "total_items": 50,
+  "chunks_disponiveis": 1,
+  "status": "avaliacao-pendente-corpus",
+  "observacao": "corpus de 1 chunk inviabiliza m\u00e9tricas RAGAS reais; necessita corpus maior"
 }

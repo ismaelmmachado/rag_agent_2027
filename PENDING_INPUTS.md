@@ -6,9 +6,9 @@
 
 | # | Item | Local | Status |
 |---|---|---|---|
-| 1 | **Chave `OPENAI_API_KEY`** | `.env` | ⚠️ Presente (testada), mas **sem créditos** — contas retorna erro 429 |
+| 1 | **Chave API** | `.env` | ⚠️ OPENAI_API_KEY sem créditos (429); OPENROUTER_API_KEY ativa (openrouter/free responde status 200) |
 | 2 | **PDF real** | `data/documento_exemplo.pdf` | ✅ Substituído por PDF real (1 página com tabelas/cabeçalhos repetidos, gerado com reportlab) |
-| 3 | **Golden Set real (50 itens)** | `data/golden_set.json` | ❌ Stub (1 item) — precisa: 10 facil, 20 media, 10 dificil, 5 ambiguo, 5 fora_do_escopo |
+| 3 | **Golden Set real (50 itens)** | `data/golden_set.json` | ✅ Criado (50 itens: 10 facil, 20 media, 10 dificil incl. 5 ACL, 5 ambiguo, 5 fora_do_escopo) |
 
 ## 🟡 Pendências Técnicas (resolvidas)
 
