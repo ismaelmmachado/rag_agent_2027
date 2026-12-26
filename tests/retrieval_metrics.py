@@ -98,7 +98,7 @@ def run_retrieval_metrics():
         res = retriever.retrieve(item["pergunta"], k=k, user_role="viewer")
         # Passa chunks reais para a geração
         gerado = generate_answer(question=item["pergunta"], context_chunks=res)
-        if "Não encontrei" in gerado["answer"]:
+        if not res or "Não encontrei" in gerado["answer"] or gerado["generator"] in {"recusa-sem-contexto", "recusa-sem-relevancia"}:
             recusas_fora_corretas += 1
         
     recusas_ambig_corretas = 0
@@ -110,7 +110,7 @@ def run_retrieval_metrics():
         gerado = generate_answer(question=item["pergunta"], context_chunks=res)
         # Aqui assumimos que para ambíguos, a resposta correta é a recusa
         # ou o report de falha previsto no contrato.
-        if "Não encontrei" in gerado["answer"]:
+        if not res or "Não encontrei" in gerado["answer"] or gerado["generator"] in {"recusa-sem-contexto", "recusa-sem-relevancia"}:
             recusas_ambig_corretas += 1
         else:
             falhas_ambig.append(item["id"])
