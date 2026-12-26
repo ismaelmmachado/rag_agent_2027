@@ -65,3 +65,12 @@
 2. **Issue #8** — payloads em espanhol não bloqueados por `sanitize_query` (2/11 novos)
 3. **Corpus maior** — PDF atual tem 1 chunk; limita métricas RAGAS e a reavaliação do reranker
 4. **/metrics com números reais** — endpoints respondem, mas métricas são zeros (dependem de rodada real)
+
+## Etapa 10 — Instalação limpa e CI (pendente/implementada)
+
+- [x] requirements.txt enxuto e declarado direto (fastapi, uvicorn, chromadb, rank-bm25, scikit-learn, pypdf, tiktoken, structlog, pydantic, pytest, pytest-cov, httpx, python-dotenv, requests, reportlab, openrouter)
+- [x] .dockerignore impedindo .env na imagem
+- [x] docker-compose volumes alinhados (/app/data, /app/chroma_db)
+- [x] CI GitHub Actions (instalação limpa, testes, cobertura ≥80%, check README)
+
+**Critério de aceite:** clone limpo + comandos documentados = testes verdes (69 passed, 1 skipped) e API de pé (health, metrics, query stub, Swagger) — sem depender de pacote transitivo não declarado.

@@ -1,0 +1,14 @@
+# Etapa 10: impedir segredos e artefatos locais na imagem Docker
+.env
+.env.*
+!.env.example
+venv/
+__pycache__/
+.pytest_cache/
+chroma_db/
+.coverage
+.git
+.gitignore
+README.md
+baseline.json
+data/documento_exemplo.pdf
