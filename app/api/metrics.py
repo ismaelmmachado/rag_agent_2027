@@ -1,7 +1,11 @@
+# Ref: docs/rag-agent-2027-plano-correcao.md / Etapa 8 (métricas agregadas reais)
 # Ref: PRODUCT.md / Seção 2
 from fastapi import APIRouter
+from app.observability.metrics import get_metrics
+
 router = APIRouter()
 
 @router.get("/metrics")
 async def metrics():
-    return {"p95_latency_ms": 0, "total_cost_usd": 0.0, "cache_hit_rate": 0.0, "requests_total": 0}
+    # Etapa 8: métricas agregadas de uso REAL (não zeros fixos)
+    return get_metrics()

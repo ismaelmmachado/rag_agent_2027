@@ -16,9 +16,24 @@ def carregar_baseline():
     return json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
 
 def coletar_metricas_recentes():
-    # Placeholder: em produção, leria logs estruturados de LOG_DIR
-    # Por ora, retorna zeros para não falhar na primeira execução.
-    return {"p95_latency_ms": 0, "avg_cost_usd": 0.0, "cache_hit_rate": 0.0}
+    """Etapa 8: lê métricas REAIS agregadas da aplicação (metrics_store).
+
+    Sem dados de uso (nenhuma requisição desde o início): retorna zeros —
+    zeros honestos de 'sem uso', não placeholder disfarçado.
+    """
+    try:
+        from app.observability.metrics import metrics_store
+    except ImportError:
+        # rodando fora do contexto do app (ex.: cron isolado): sem dados
+        return {"p95_latency_ms": 0, "avg_cost_usd": 0.0, "cache_hit_rate": 0.0}
+    snap = metrics_store.snapshot()
+    total = snap["requests_total"]
+    avg_cost = (snap["total_cost_usd"] / total) if total else 0.0
+    return {
+        "p95_latency_ms": snap["p95_latency_ms"],
+        "avg_cost_usd": avg_cost,
+        "cache_hit_rate": snap["cache_hit_rate"],
+    }
 
 def verificar_alertas(metricas, baseline):
     alertas = []

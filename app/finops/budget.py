@@ -9,11 +9,30 @@ class CostLimitExceeded(Exception):
 def count_tokens(text: str) -> int:
     return len(tiktoken.encode(text))
 
+# Tabela de preços reais por modelo (USD por 1K tokens) — Etapa 8 do plano de correção.
+# Fonte: páginas públicas de preços dos provedores. Ajuste conforme contrato vigente.
+MODEL_PRICES = {
+    # OpenAI (https://openai.com/pricing)
+    "gpt-4o-mini": {"input": 0.00015 / 1000, "output": 0.00060 / 1000},
+    "gpt-4o": {"input": 0.0025 / 1000, "output": 0.01 / 1000},
+    # OpenRouter free models custam 0 ao usuário, mas declaramos o preço de tabela 0
+    "openrouter/free": {"input": 0.0, "output": 0.0},
+}
+
+
 def calculate_cost(prompt_tokens: int, completion_tokens: int, model: str) -> float:
-    # Preços stub
-    if model == "gpt-4o-mini":
-        return (prompt_tokens * 0.000003) + (completion_tokens * 0.000015)
-    return 0.0
+    """Calcula custo real por tokens e modelo.
+
+    Etapa 8 do plano: modelo desconhecido FALHA ALTO — nunca custa zero
+    silenciosamente (um custo inventado a zero esconderia gastos reais).
+    """
+    if model not in MODEL_PRICES:
+        raise ValueError(
+            f"Modelo desconhecido: {model!r}. Preços definidos para: {sorted(MODEL_PRICES)}. "
+            "Adicione o modelo a MODEL_PRICES com preços reais antes de usá-lo."
+        )
+    precos = MODEL_PRICES[model]
+    return (prompt_tokens * precos["input"]) + (completion_tokens * precos["output"])
 
 class SessionBudget:
     def __init__(self):

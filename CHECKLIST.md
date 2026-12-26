@@ -30,6 +30,21 @@
 - [x] Fase 5 — Reranker desligado por padrão sem prova (`F5_RERANKER.md`; reavaliar com corpus ≥50 chunks)
 - [x] Fase 6 — Cobertura 92%→86% pós-refactor; DoD checklist com itens bloqueados nomeados (`F6_DOD.md`)
 
+## Plano de correção (docs/rag-agent-2027-plano-correcao.md) — progresso
+
+- [x] Etapa 1 — Verdade documental e limpeza (`ETAPA1_RELATORIO.md`)
+- [x] Etapa 2 — Identidade e autorização reais, padrão negar (`ETAPA2_RELATORIO.md`)
+- [ ] Etapa 3 — Fatia vertical /query — **bloqueada: LLM indisponível** (`ETAPA3_BLOQUEIO.md`)
+- [x] Etapa 4 — Retrieval correto: fusão denso+BM25, ACL sem fome, idempotência (`ETAPA4_RELATORIO.md`)
+- [x] Etapa 5 — Ingestão governável: chunking estrutural, papéis explícitos (`ETAPA5_RELATORIO.md`)
+- [x] Etapa 6 — Golden set real (55 itens) + métricas determinísticas recall@4=0.95 (`EVALS_2026-12-26.md`); RAGAS real pendente de LLM
+- [x] Etapa 7 — Segurança em profundidade: prompt estruturado, injection indireta, mascaramento (`ETAPA7_RELATORIO.md`)
+- [x] Etapa 8 — Observabilidade e FinOps reais: métricas agregadas, preços com falha alta, circuit breaker 429, monitor real (`ETAPA8_RELATORIO.md`)
+- [ ] Etapa 9 — Decisão do reranker (prova ou remoção) — pendente
+- [ ] Etapa 10 — Instalação limpa e CI — pendente
+
+**Rodada de referência 2026-12-26 (pós-Etapa 8):** 69 passed, 1 skipped · cobertura 90% · README check OK
+
 ## Infra e Docs
 
 - [x] `requirements.txt` (18 dependências versionadas)
