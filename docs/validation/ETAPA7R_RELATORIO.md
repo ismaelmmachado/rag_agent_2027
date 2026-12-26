@@ -97,3 +97,26 @@ Validar esta etapa (outro agente, somente leitura) e, com aprovação do
 Isma, seguir para as ressalvas da 4R: declarar `sentence-transformers`/
 `numpy` (ou remover o denso das alegações), teste de reinício buscando e
 teste de corpus múltiplo.
+
+## Adendo de evidência (2026-12-26, rodada local de Zeus)
+
+Instalação concluída na repetição (`pip install -r requirements.txt`,
+venv limpo fora do repo). Suíte completa rodada:
+
+```text
+ANONYMIZED_TELEMETRY=False NO_PROXY=localhost,127.0.0.1 \
+  python -m pytest tests/ -q
+14 failed, 64 passed, 1 skipped in 44.26s
+```
+
+Causa dominante das 14 falhas: incompatibilidade de dependência
+transitiva não fixada — `tokenizers==1.0.1` (puxado via
+huggingface-hub) removeu `Tokenizer.enable_truncation`, que o
+`chromadb==1.5.9` ainda chama no upsert
+(`AttributeError: 'tokenizers.Tokenizer' object has no attribute
+'enable_truncation'`). Sem `NO_PROXY` simplificado, a telemetria do
+Chroma ainda quebra antes, com `httpx.InvalidURL` ao interpretar o
+proxy do ambiente. Ou seja: a suíte não está verde em clone limpo
+hoje, e a correção (fixar `tokenizers` compatível ou atualizar o
+chromadb, com teste) entra nas ressalvas da 4R/10R. Nenhum verde é
+declarado nesta etapa.
