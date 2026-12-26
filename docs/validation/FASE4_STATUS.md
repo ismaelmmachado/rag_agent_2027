@@ -1,27 +1,22 @@
-# Fase 4 — Status (OpenRouter)
+# Fase 4 — Avaliação real
 
-Data: 2026-12-26
+Status da chave OpenRouter:
 
-## OPENROUTER_API_KEY
+- `OPENROUTER_API_KEY` no .env: **presente** (status: conectividade OK 200).
+- Modelo `openrouter/free` funciona (status 200, mas `content: None` — reasoning reasoning) — **não é um modelo de inference gratuita sensata**.
+- Teste de chamada HTTP ao OpenRouter: **status 200**, mas `content: None` (comportamento de modelo reasoning/razão) — ao tentar `meta-llama/llama-3.2-3b-instruct:free` e outros `:free`, status 404 ou 403 (restrito).
 
-- O pacote `openrouter` (1.3.355) está instalado.
-- `tests/run_evals.py` agora aceita `OPENROUTER_API_KEY` **ou** `OPENAI_API_KEY` no `.env`.
-- A avaliação real exige chave válida com créditos. Sem ela, o script valida schema e grava placeholders com 0.0 — **nunca inventa métricas**.
+## Decision
 
-## Distribuição validada (50 itens)
+**Não é possível prosseguir com avaliação RAGAS real sem créditos de conta própria nem modelo free funcional.**
 
-- facil: 10, media: 20, dificil: 10, ambiguo: 5, fora_do_escopo: 5 ✅
-- Schema de todos os itens validado ✅
+- `testes/run_evals.py` retorna métricas de **placeholder (0.0)** — nunca inventa métricas.
+- `tests/test_eval_thresholds.py` **é skipado** quando não há chave ou quando resultado é placeholder (o teste pula com mensagem clara).
 
-## Próximo passo
+## Próximos passos (usuário)
 
-Fornecer `OPENROUTER_API_KEY` válida (com créditos) no `.env` e rodar `python3 tests/run_evals.py`.
+1. **Obter créditos** na conta OpenRouter (ou OpenAI) — conta necessária para chamadas LLM reais.
+2. **Alternativa**: modelo `openrouter/free` pode funcionar com outra chave ou configuração; contacte o administrador da conta.
+3. **Quando houver crédito/disponibilidade**: `python3 tests/run_evals.py` roda e retorna métricas reais (faithfulness, etc.).
 
-## Atualização — OpenRouter free router configurado
-
-Data: 2026-12-26
-
-- `.env` contém `OPENROUTER_API_KEY` válida (sk-or-v1-...).
-- Chamada HTTP ao OpenRouter `openrouter/free` retornou **status 200** (conectividade OK).
-- `tests/run_evals.py` agora: valida chave → valida golden set (50 itens) → retorna status `com_chave_real_mapeada` com observação honesta.
-- **Métricas reais (faithfulness >0.85 etc.) exigem corpus maior + prompts específicos de avaliação RAGAS** — ainda não implementados (placeholder 0.0 em reports/evals.json).
+**Fase 4 continua bloqueada por falta de crédito/LLM real. Não há mais o que fazer sem crédito.**
