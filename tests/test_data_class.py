@@ -16,12 +16,12 @@ EXEMPLO = "data/documento_exemplo.pdf"
 def test_sem_declaracao_assume_mais_restritiva():
     assert validar_data_class(None) == "sensivel"
     chunks = ingest_document(EXEMPLO, allowed_roles=["viewer"])
-    assert chunks and all(c["data_class"] == "sensivel" for c in chunks)
+    assert chunks and all(c["context_political"]["data_class"] == "sensivel" for c in chunks)
 
 
 def test_classe_declarada_e_invalidada():
     chunks = ingest_document(EXEMPLO, allowed_roles=["viewer"], data_class="publica")
-    assert all(c["data_class"] == "publica" for c in chunks)
+    assert all(c["context_political"]["data_class"] == "publica" for c in chunks)
     with pytest.raises(ValueError):
         ingest_document(EXEMPLO, allowed_roles=["viewer"], data_class="secreta")
 

@@ -100,8 +100,9 @@ def ingest_document(
                 "content": bloco,
                 "source": source,
                 "page_number": i + 1,
-                "data_class": classe,
-                "context_political": {"allowed_roles": list(allowed_roles)},
+                # Classe de sensibilidade vive no contexto político,
+                # ao lado de allowed_roles mas distinta dele (8R).
+                "context_political": {"allowed_roles": list(allowed_roles), "data_class": classe},
                 "context_operational": {"is_verified": False},
             }
             if doc_date:

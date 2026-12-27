@@ -123,7 +123,7 @@ class HybridRetriever:
                 "page_number": page,
                 # Classe de sensibilidade (Etapa 8R): chunk sem classe
                 # declarada assume a mais restritiva, nunca a permissiva.
-                "data_class": c.get("data_class") or "sensivel",
+                "data_class": c.get("data_class") or c.get("context_political", {}).get("data_class") or "sensivel",
             })
 
         # Reindexação de documento: remove chunks antigos da mesma fonte
