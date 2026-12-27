@@ -28,7 +28,7 @@ Relatório de cada etapa em `docs/validation/`, com evidência reproduzível.
 - [x] Etapa 10R — Instalação limpa: `.env.example`/Compose completos,
   código morto removido, README executável, clone limpo respondendo
   `/query` autenticado, CI verde
-- [ ] Etapa 1R — Verdade documental completa (em execução, issue #20)
+- [x] Etapa 1R — Verdade documental completa (issue #20; merge aguardando ok de Isma)
 
 ## Infra e documentos
 
