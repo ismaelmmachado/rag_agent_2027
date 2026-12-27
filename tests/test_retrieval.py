@@ -3,7 +3,6 @@ import pytest
 import tempfile
 from app.ingestion.loader import load_pdf
 from app.retrieval.hybrid import HybridRetriever
-from app.retrieval.reranker import RerankerMLP
 from app.retrieval.acl import filter_by_acl
 
 def test_hybrid_retriever():
@@ -16,15 +15,6 @@ def test_hybrid_retriever():
     assert len(results) > 0
     # e sem papel, nega
     assert retriever.retrieve("documento", k=2, user_role=None) == []
-
-def test_reranker_fit_predict():
-    # Testa RerankerMLP
-    model = RerankerMLP()
-    X = [[1,2],[3,4],[5,6]]
-    y = [0.5, 0.7, 0.9]
-    model.fit(X, y)
-    pred = model.predict([[1,2]])
-    assert len(pred) > 0
 
 def test_acl_viewer_blocks_admin():
     docs = [

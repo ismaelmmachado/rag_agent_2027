@@ -9,7 +9,7 @@
 | 1 | **Modelo LLM com créditos** | `.env` | ⚠️ OpenRouter free responde (200), mas o modelo `openrouter/free` (nemotron reasoning) retorna `content: None`; modelos `:free` não-reasoning testados retornam 404 | Fase 4: RAGAS real (faithfulness/recall) |
 | 2 | **Rodada real de métricas em produção** | `app/api/metrics.py` | ⚠️ `/metrics` já agrega custo/latência reais e custo por classe (Etapa 8R); falta rodada em produção | DoD critério 5 |
 
-**Dependem de #1:** métricas RAGAS reais (Fase 4), reavaliação do reranker com corpus (Fase 5), /metrics com números reais.
+**Dependem de #1:** métricas RAGAS reais (Fase 4) e rodada de /metrics em produção. Reranker decidido e removido na Etapa 9R; reavaliação futura exigiria corpus rotulado fora do golden set.
 
 ## ✅ Pendências quentes — RESOLVIDAS
 
