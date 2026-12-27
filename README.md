@@ -52,14 +52,31 @@ Swagger UI em `/docs` (funcional, testado).
 
 ```bash
 # Dependências (Python 3.12+)
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# Testes (30 passed, 1 skipped) + cobertura (85%)
-pytest tests/ --cov=app
+# Configuração: copie o exemplo e ajuste os tokens.
+# Sem APP_TOKENS configurado, /query nega tudo (401) — padrão negar.
+cp .env.example .env
+# Edite .env: APP_TOKENS=tok_viewer_exemplo:viewer,tok_admin_exemplo:admin
+# Chaves de LLM são opcionais: sem chave, a geração usa o fallback
+# determinístico local. Carregue as variáveis no shell:
+set -a; source .env; set +a
+
+# Testes com cobertura (python -m pytest: o binário pytest direto
+# quebra a coleta com ModuleNotFoundError: No module named 'app')
+python -m pytest tests/ --cov=app --cov-fail-under=80
 
 # Servidor
 uvicorn app.main:app --reload
+
+# Primeira pergunta autenticada (user_token deve existir em APP_TOKENS)
+curl -X POST localhost:8000/query -H 'Content-Type: application/json' \
+  -d '{"question": "Qual o papel do conselho?", "user_token": "tok_viewer_exemplo"}'
 ```
+
+Com Docker: `cp .env.example .env`, ajuste `APP_TOKENS` e rode
+`docker compose up --build` — o Compose injeta as variáveis do `.env`.
 
 Documentação de implantação para comunidades: [`DEPLOYMENT_CHURCH.md`](DEPLOYMENT_CHURCH.md).
 
