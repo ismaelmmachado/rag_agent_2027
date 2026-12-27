@@ -34,7 +34,11 @@ Relatório de cada etapa em `docs/validation/`, com evidência reproduzível.
   papel testada, registro em memória (mergeada na master em `2066a2b`)
 - [x] Issue #23 — Frontend viewer/admin: `GET /` com a mesma pergunta nos
   dois papéis lado a lado sobre a API real, sem token embutido, citações
-  e auditoria por painel (merge aguardando ok de Isma)
+  e auditoria por painel (mergeada na master em `2da8cd4`)
+- [x] Issue #24 — Laboratório de injection: 6 cenários medidos no
+  `/query` real com corpus malicioso isolado, ACL re-checada no
+  `/query` e neutralização registrada na auditoria (merge aguardando
+  ok de Isma)
 
 ## Infra e documentos
 

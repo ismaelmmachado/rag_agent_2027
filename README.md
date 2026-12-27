@@ -98,6 +98,12 @@ curl -X POST localhost:8000/query -H 'Content-Type: application/json' \
 Com Docker: `cp .env.example .env`, ajuste `APP_TOKENS` e rode
 `docker compose up --build` — o Compose injeta as variáveis do `.env`.
 
+Laboratório de injection (issue #24): `python -m tests.injection_lab`
+roda 6 cenários controlados de ataque indireto/direto no caminho real
+do `/query` com corpus malicioso isolado em `tests/injection_lab.py`
+(fora de `data/` e do golden set) e imprime contenção medida por
+cenário, com a decisão registrada na auditoria.
+
 Frontend viewer/admin: com o servidor no ar, abra `http://localhost:8000/`,
 digite a pergunta e os tokens viewer e admin configurados em
 `APP_TOKENS` (a página não embute token nenhum) e envie — os dois
