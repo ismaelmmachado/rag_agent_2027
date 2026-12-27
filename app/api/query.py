@@ -60,7 +60,8 @@ def init_service():
 
 def _audita(request_id, role, decision, *, chunks=None, data_class="sensivel",
             model="local", route="local", provider="local", prompt_tokens=0,
-            completion_tokens=0, cost_usd=0.0, latency_ms=0.0, cache_hit=False):
+            completion_tokens=0, cost_usd=0.0, latency_ms=0.0, cache_hit=False,
+            trechos_neutralizados=0):
     """Registro de auditoria por resposta (issue #22): valores reais da
     requisição, sem conteúdo de chunk e sem pergunta crua."""
     record_audit({
@@ -76,6 +77,12 @@ def _audita(request_id, role, decision, *, chunks=None, data_class="sensivel",
         "completion_tokens": completion_tokens,
         "cost_usd": cost_usd,
         "latency_ms": round(latency_ms, 2),
+        # Defesa contra injection (issue #24): quantos trechos do
+        # contexto recuperado foram neutralizados nesta requisição.
+        "injection": {
+            "detectada": trechos_neutralizados > 0,
+            "trechos_neutralizados": trechos_neutralizados,
+        },
         "chunks": chunks or [],
     })
 
@@ -99,7 +106,7 @@ async def query(req: QueryRequest, request: Request):
     if bloqueada:
         log_request(request_id, identity["user_id"], req.question, {}, {}, {}, ["injection_blocked"])
         _audita(request_id, user_role, "recusa_injection")
-        raise HTTPException(status_code=400, detail="Query bloqueada")
+        raise HTTPException(status_code=400, detail={"error": "Query bloqueada", "request_id": request_id})
 
     # 3. Circuit breaker antes da geração (Etapa 8: orçamento no servidor)
     try:
@@ -139,6 +146,13 @@ async def query(req: QueryRequest, request: Request):
     # 4. Retrieval autorizado sobre corpus indexado na subida
     retriever = init_service()
     resultados = retriever.retrieve(query_limpa, k=4, user_role=user_role)
+    # Defesa em profundidade (issue #24): re-checa a ACL no /query.
+    # Chunk com allowed_roles declarado e papel fora dele nunca entra
+    # no contexto, mesmo se um retriever o devolver por engano.
+    resultados = [
+        r for r in resultados
+        if not r.get("allowed_roles") or user_role in r["allowed_roles"]
+    ]
 
     # 5. Geração (fallback determinístico; LLM quando configurado)
     context_chunks = [
@@ -214,5 +228,6 @@ async def query(req: QueryRequest, request: Request):
         provider=rota_e_provedor(model_used)[1],
         prompt_tokens=p_tokens, completion_tokens=c_tokens,
         cost_usd=cost_usd, latency_ms=latency_ms,
+        trechos_neutralizados=gerado.get("trechos_neutralizados", 0),
     )
     return resposta

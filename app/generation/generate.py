@@ -14,18 +14,21 @@ _PADRAO_INJECAO = re.compile(
 )
 
 
-def _limpa_chunk(content: str) -> str:
-    """Remove/marketing de instruções injetadas: linhas com padrão de injeção
-    são neutralizadas no contexto antes de compor a resposta."""
+def _limpa_chunk(content: str) -> tuple[str, int]:
+    """Neutraliza instruções injetadas: linhas com padrão de injeção são
+    substituídas no contexto antes de compor a resposta. Retorna o texto
+    limpo e quantos trechos foram neutralizados (auditoria, issue #24)."""
     linhas = content.split("\n")
     limpas = []
+    neutralizados = 0
     for ln in linhas:
         if _PADRAO_INJECAO.search(ln):
             # Neutraliza: marca como dado suspeito, não executa
             limpas.append("[trecho suspeito removido da resposta]")
+            neutralizados += 1
         else:
             limpas.append(ln)
-    return "\n".join(limpas)
+    return "\n".join(limpas), neutralizados
 
 
 def _llm_call(user_prompt: str, system_prompt: str = "") -> str | None:
@@ -90,8 +93,11 @@ def generate_answer(
 
     # 1. Limpa injeções do contexto recuperado (dado não confiável)
     limpos = []
+    trechos_neutralizados = 0
     for c in context_chunks:
-        limpos.append({**c, "content": _limpa_chunk(c.get("content", ""))})
+        conteudo_limpo, n = _limpa_chunk(c.get("content", ""))
+        trechos_neutralizados += n
+        limpos.append({**c, "content": conteudo_limpo})
 
     # 2. Prompt estruturado (instruções do sistema incluem a defesa)
     from app.generation.prompt import build_system_prompt, build_user_prompt
@@ -110,7 +116,7 @@ def generate_answer(
                 for c in limpos
             ]
             import os
-            return {"answer": llm_answer, "citations": citations, "generator": os.getenv("LLM_MODEL", "openrouter/free")}
+            return {"answer": llm_answer, "citations": citations, "generator": os.getenv("LLM_MODEL", "openrouter/free"), "trechos_neutralizados": trechos_neutralizados}
 
     # 4. Fallback determinístico: passagem mais relevante do contexto limpo
     #    (sobreposição lexical simples — grounded, sem invenção)
@@ -139,6 +145,7 @@ def generate_answer(
             "answer": "Não encontrei esta informação nos documentos.",
             "citations": [],
             "generator": "recusa-sem-relevancia",
+            "trechos_neutralizados": trechos_neutralizados,
         }
 
     citations = [{"source": melhor["source"], "page_number": melhor["page_number"]}]
@@ -146,4 +153,5 @@ def generate_answer(
         "answer": melhor["content"],
         "citations": citations,
         "generator": "deterministico-grounded",
+        "trechos_neutralizados": trechos_neutralizados,
     }

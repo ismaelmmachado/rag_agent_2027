@@ -225,6 +225,9 @@ class HybridRetriever:
                 "page_number": self.bm25_meta[i]["page_number"] if i < len(self.bm25_meta) else 0,
                 # Persistido antigo sem classe: mais restritiva (8R).
                 "data_class": (self.bm25_meta[i].get("data_class") if i < len(self.bm25_meta) else None) or "sensivel",
+                # Papéis do chunk expostos para a re-checagem de ACL no
+                # /query (defesa em profundidade, issue #24).
+                "allowed_roles": sorted(roles),
             })
 
         if not candidates:
