@@ -38,7 +38,7 @@
 - [x] Etapa 7R — Segurança no caminho real (blacklist auxiliar, prompt estruturado, injection indireta, mascaramento) (`ETAPA7R_RELATORIO.md`)
 - [x] Etapa 4R — Retrieval: reinício com busca, corpus múltiplo, denso opcional declarado (ressalvas em andamento, ver adendo no relatório) (`ETAPA4R_RELATORIO.md`)
 - [x] Etapa 5 — Ingestão governável: chunking estrutural, papéis explícitos (`ETAPA5_RELATORIO.md`)
-- [x] Etapa 6 — Golden set real (55 itens) + métricas determinísticas recall@4 de página (`EVALS_2026-12-26.md`); RAGAS real pendente de LLM
+- [x] Etapa 6R — Golden set real (55 itens), métricas por chunk recall@4=0,575, ACL gs51–gs55 sem vazamento, recusas fora de escopo 5/5 e ambíguos 1/5 (`ETAPA6R_RELATORIO.md`); RAGAS real pendente de LLM
 - [x] Etapa 7 — Segurança em profundidade: prompt estruturado, injection indireta, mascaramento (`ETAPA7_RELATORIO.md`)
 - [x] Etapa 8 — Observabilidade e FinOps reais: métricas agregadas, preços com falha alta, circuit breaker 429, monitor real (`ETAPA8_RELATORIO.md`)
 - [ ] Etapa 9 — Decisão do reranker (prova ou remoção) — pendente
