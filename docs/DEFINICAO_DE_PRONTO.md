@@ -50,7 +50,10 @@ para LGPD.
   `master` em `85e0aec` (2026-12-27), CI da master verde
   (run 52086048367) e clone limpo reproduzido: instalação do
   `requirements.txt` e suíte completa com 100 passed, 1 skipped,
-  cobertura 86,74%.
+  cobertura 86,74%. Etapa 10R (issue #18): `.env.example`/Compose
+  completos, código morto removido, README executável e clone limpo
+  com venv novo respondendo `/query` autenticado; evidência em
+  `docs/validation/ETAPA10R_RELATORIO.md`.
 - [x] **Componente sem prova não fica.** Reranker MLP medido com/sem
   no golden set fora do treino (Etapa 9R, issue #16): ganho de
   +1 item em 20 no teste com latência ~16x e sem fonte de rótulos
