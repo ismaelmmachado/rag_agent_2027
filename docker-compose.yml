@@ -1,10 +1,14 @@
-version: "3.8"
 services:
   api:
     build: .
     ports:
       - "8000:8000"
+    env_file:
+      - .env
     environment:
+      - APP_TOKENS=${APP_TOKENS:-}
+      - LLM_MODEL=${LLM_MODEL:-openrouter/free}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
     volumes:
       # Volumes alinhados aos caminhos usados pelo código
