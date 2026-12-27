@@ -68,11 +68,11 @@
 3. **Corpus maior** — PDF atual tem 1 chunk; limita métricas RAGAS e a reavaliação do reranker
 4. **Rodada real de métricas em produção** — `/metrics` agrega valores reais da rodada (Etapa 8R); falta rodada em produção, input humano
 
-## Etapa 10 — Instalação limpa e CI (pendente/implementada)
+## Etapa 10R — Instalação limpa e CI (concluída, issue #18)
 
-- [x] requirements.txt enxuto e declarado direto (fastapi, uvicorn, chromadb, rank-bm25, pypdf, tiktoken, structlog, pydantic, pytest, pytest-cov, httpx, python-dotenv, requests, reportlab, openrouter)
+- [x] requirements.txt enxuto e declarado direto (fastapi, uvicorn, chromadb, rank-bm25, pypdf, tiktoken, structlog, pydantic, pytest, pytest-cov, httpx, python-dotenv, requests, reportlab; `openrouter` e `app/llm_config.py` mortos removidos na 10R)
 - [x] .dockerignore impedindo .env na imagem
 - [x] docker-compose volumes alinhados (/app/data, /app/chroma_db)
 - [x] CI GitHub Actions (instalação limpa, testes, cobertura ≥80%, check README)
 
-**Critério de aceite:** clone limpo + comandos documentados = testes verdes (69 passed, 1 skipped) e API de pé (health, metrics, query stub, Swagger) — sem depender de pacote transitivo não declarado.
+**Critério de aceite (10R):** clone limpo seguindo só o README sobe a API e responde `/query` autenticado sem 401 surpresa; `.env.example`/Compose com as variáveis do código. Evidência: `docs/validation/ETAPA10R_RELATORIO.md`.
