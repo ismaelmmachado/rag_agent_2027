@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from app.observability.logger import log_request
 from app.observability.metrics import metrics_store
 from app.core.security import sanitize_query, resolve_identity, InvalidToken
-from app.finops.budget import SESSION_BUDGET_LIMIT, count_tokens, calculate_cost
+from app.finops.budget import SESSION_BUDGET_LIMIT, count_tokens, calculate_cost, budget_service
 from app.retrieval.cache import SemanticCache
 from app.retrieval.hybrid import HybridRetriever
 from app.generation.generate import generate_answer
@@ -71,13 +71,14 @@ async def query(req: QueryRequest, request: Request):
         log_request(request_id, identity["user_id"], req.question, {}, {}, {}, ["injection_blocked"])
         raise HTTPException(status_code=400, detail="Query bloqueada")
 
-    # Circuit breaker antes da geração
-    session_cost = float(request.headers.get("X-Session-Cost", "0") or 0)
-    if session_cost > SESSION_BUDGET_LIMIT:
+    # 3. Circuit breaker antes da geração (Etapa 8: orçamento no servidor)
+    try:
+        budget_service.check_budget(identity["user_id"])
+    except Exception:
         log_request(request_id, identity["user_id"], req.question, {}, {}, {}, ["cost_limit_exceeded"])
         raise HTTPException(status_code=429, detail="Cost Limit Exceeded")
 
-    # 3. Cache com papéis na chave
+    # 4. Cache com papéis na chave
     cache_hit = False
     cached = CACHE.get(query_limpa, {user_role})
     if cached is not None:
@@ -129,6 +130,9 @@ async def query(req: QueryRequest, request: Request):
     c_tokens = count_tokens(answer)
     model_used = gerado.get("generator", "deterministico-grounded")
     cost_usd = calculate_cost(p_tokens, c_tokens, model_used)
+    
+    # Registra custo no servidor (Etapa 8)
+    budget_service.add_cost(identity["user_id"], cost_usd)
 
     metrics_store.record_request(latency_ms=latency_ms, cost_usd=cost_usd, cache_hit=False)
     log_request(

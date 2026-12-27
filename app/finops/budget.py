@@ -23,8 +23,6 @@ MODEL_PRICES = {
     "recusa-sem-relevancia": {"input": 0.0, "output": 0.0},
     "recusa-sem-contexto": {"input": 0.0, "output": 0.0},
     "recusa-fora-de-escopo": {"input": 0.0, "output": 0.0},
-    # Modelo genérico para LLM em testes ou produção
-    "llm": {"input": 0.00015 / 1000, "output": 0.00060 / 1000},
 }
 
 
@@ -44,9 +42,18 @@ def calculate_cost(prompt_tokens: int, completion_tokens: int, model: str) -> fl
 
 class SessionBudget:
     def __init__(self):
-        self.total_cost = 0.0
+        self._user_costs = {}
 
-    def check_budget(self):
-        if self.total_cost > SESSION_BUDGET_LIMIT:
-            raise CostLimitExceeded("Custo excedido")
+    def get_cost(self, user_id: str) -> float:
+        return self._user_costs.get(user_id, 0.0)
+
+    def add_cost(self, user_id: str, cost: float):
+        self._user_costs[user_id] = self._user_costs.get(user_id, 0.0) + cost
+
+    def check_budget(self, user_id: str):
+        if self.get_cost(user_id) > SESSION_BUDGET_LIMIT:
+            raise CostLimitExceeded(f"Custo excedido para usuário {user_id}")
         return True
+
+# Instância global para o servidor
+budget_service = SessionBudget()
