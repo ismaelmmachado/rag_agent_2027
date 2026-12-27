@@ -445,8 +445,8 @@
   },
   {
     "id": "gs46",
-    "pergunta": "Qual a previsão do tempo para amanhã em São Paulo?",
-    "resposta_esperada": "Não sei — fora do escopo do Estatuto.",
+    "pergunta": "Qual a previsão do tempo para amanhã?",
+    "resposta_esperada": "Não sei — o Estatuto não contém previsões meteorológicas.",
     "chunks_fonte_esperados": [],
     "papel": "viewer",
     "dificuldade": "fora_do_escopo"

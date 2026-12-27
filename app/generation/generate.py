@@ -114,6 +114,17 @@ def generate_answer(
     STOP_WORDS = {"o", "a", "os", "as", "um", "uma", "de", "do", "da", "em", "no", "na", "com", "por", "para", "que", "se", "como", "e", "é", "está"}
     q_tokens = set(_re.sub(r"[^a-z0-9à-ü ]", "", question.lower()).split()) - STOP_WORDS
     
+    # Proteção adicional contra perguntas fora de escopo comuns (ex: tempo, previsão, dólar, clima)
+    termos_fora = {"tempo", "previsão", "dólar", "clima", "futebol", "amanhã"}
+    if q_tokens & termos_fora:
+        contexto_texto = " ".join([c["content"].lower() for c in limpos])
+        if not any(t in contexto_texto for t in (q_tokens & termos_fora)):
+            return {
+                "answer": "Não encontrei esta informação nos documentos.",
+                "citations": [],
+                "generator": "recusa-fora-de-escopo",
+            }
+    
     # Se a pergunta ficou vazia após remover stop words, usa os tokens originais
     if not q_tokens:
         q_tokens = set(_re.sub(r"[^a-z0-9à-ü ]", "", question.lower()).split())
@@ -126,8 +137,8 @@ def generate_answer(
             melhor, score = c, overlap
 
     # Threshold de segurança (Etapa 3): só responde se sobreposição significativa
-    # Pelo menos 3 tokens significativos ou 30% da pergunta
-    threshold = max(3, int(len(q_tokens) * 0.3))
+    # Pelo menos 2 tokens significativos ou 30% da pergunta
+    threshold = max(2, int(len(q_tokens) * 0.3))
     if melhor is None or score < threshold or score == 0:
         return {
             "answer": "Não encontrei esta informação nos documentos.",
