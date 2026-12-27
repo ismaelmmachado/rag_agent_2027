@@ -46,7 +46,12 @@ class SessionBudget:
         self.total_cost = 0.0  # Backward compatibility
 
     def get_cost(self, user_id: str) -> float:
-        return self._user_costs.get(user_id, self.total_cost)
+        # Usuário novo começa em zero: herdar o total global bloquearia
+        # quem nunca gastou (exposto pela suíte completa da issue #22).
+        # O fallback total_cost fica só para o usuário padrão legado.
+        if user_id in self._user_costs:
+            return self._user_costs[user_id]
+        return self.total_cost if user_id == "default_user" else 0.0
 
     def add_cost(self, user_id: str, cost: float):
         self._user_costs[user_id] = self.get_cost(user_id) + cost

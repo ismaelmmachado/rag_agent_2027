@@ -63,6 +63,7 @@ Melhoria de retrieval é trabalho posterior, com meta numérica.
 | POST | `/query` | Pipeline real com citação rastreável ou recusa explícita |
 | GET | `/health` | Funcional |
 | GET | `/metrics` | Requisições, latência, custo total e custo por classe de dado da rodada |
+| GET | `/audit/{request_id}` | Auditoria por resposta (issue #22): chunks, papel, classe, rota/provedor, tokens, custo e decisão da requisição; token no header `X-User-Token`, fronteira de papel (viewer não lê auditoria admin), sem conteúdo bruto; registro em memória, sem persistência externa |
 
 Swagger UI em `/docs`.
 

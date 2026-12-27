@@ -142,7 +142,7 @@ async def query(req: QueryRequest, request: Request):
 
     # 5. Geração (fallback determinístico; LLM quando configurado)
     context_chunks = [
-        {"content": r["content"], "source": r["source"], "page_number": r["page_number"], "data_class": r.get("data_class", "sensivel")}
+        {"content": r["content"], "source": r["source"], "page_number": r.get("page_number", 0), "data_class": r.get("data_class", "sensivel")}
         for r in resultados
     ]
     # Classe da requisição: a mais restritiva entre os chunks usados
@@ -205,8 +205,8 @@ async def query(req: QueryRequest, request: Request):
     _audita(
         request_id, user_role, decisao,
         chunks=[{
-            "chunk_id": r["chunk_id"], "source": r["source"],
-            "page_number": r["page_number"],
+            "chunk_id": r.get("chunk_id", ""), "source": r.get("source", ""),
+            "page_number": r.get("page_number", 0),
             "data_class": r.get("data_class", "sensivel"),
         } for r in resultados],
         data_class=data_class, model=model_used,
