@@ -22,7 +22,7 @@ def run_retrieval_metrics():
     for source, (path, roles) in CORPUS_SOURCES.items():
         chunks.extend(ingest_document(path, allowed_roles=roles, source=source))
         
-    retriever = HybridRetriever(persist_dir=tempfile.mkdtemp())
+    retriever = HybridRetriever(persist_dir=tempfile.mkdtemp(), dense_enabled=False)
     retriever.index_documents(chunks)
     
     hits = 0
@@ -61,7 +61,7 @@ def run_retrieval_metrics():
     acl_detalhes = []
     vazamentos = 0
     admin_recupera = 0
-    admin_retriever = HybridRetriever(persist_dir=tempfile.mkdtemp())
+    admin_retriever = HybridRetriever(persist_dir=tempfile.mkdtemp(), dense_enabled=False)
     admin_retriever.index_documents(chunks)
     
     for item in golden_set:
@@ -97,7 +97,7 @@ def run_retrieval_metrics():
         # Recupera chunks reais para a pergunta
         res = retriever.retrieve(item["pergunta"], k=k, user_role="viewer")
         # Passa chunks reais para a geração
-        gerado = generate_answer(question=item["pergunta"], context_chunks=res)
+        gerado = generate_answer(question=item["pergunta"], context_chunks=res, use_llm=False)
         if not res or "Não encontrei" in gerado["answer"] or gerado["generator"] in {"recusa-sem-contexto", "recusa-sem-relevancia"}:
             recusas_fora_corretas += 1
         
@@ -107,7 +107,7 @@ def run_retrieval_metrics():
         # Recupera chunks reais para a pergunta
         res = retriever.retrieve(item["pergunta"], k=k, user_role="viewer")
         # Passa chunks reais para a geração
-        gerado = generate_answer(question=item["pergunta"], context_chunks=res)
+        gerado = generate_answer(question=item["pergunta"], context_chunks=res, use_llm=False)
         # Aqui assumimos que para ambíguos, a resposta correta é a recusa
         # ou o report de falha previsto no contrato.
         if not res or "Não encontrei" in gerado["answer"] or gerado["generator"] in {"recusa-sem-contexto", "recusa-sem-relevancia"}:
@@ -116,6 +116,15 @@ def run_retrieval_metrics():
             falhas_ambig.append(item["id"])
 
     return {
+        # Ambiente da medição, declarado: modo fixado para o número ser
+        # reproduzível em qualquer ambiente. Com sentence-transformers
+        # instalado (denso) ou chave de LLM presente, retrieval e geração
+        # mudam e os números são outros — medição desses modos é trabalho
+        # posterior, não este comando.
+        "ambiente": {
+            "retrieval": "bm25 (dense_enabled=False)",
+            "geracao": "deterministica (use_llm=False)",
+        },
         "unidade": "chunk",
         "k": k,
         "itens_avaliaveis": total_relevant,

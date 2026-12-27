@@ -33,7 +33,12 @@ def _cosine(a, b) -> float:
 
 
 class HybridRetriever:
-    def __init__(self, weights=(0.6, 0.4), persist_dir="./chroma_db"):
+    def __init__(self, weights=(0.6, 0.4), persist_dir="./chroma_db",
+                 dense_enabled=True):
+        # dense_enabled=False fixa o modo BM25 mesmo com sentence-transformers
+        # instalado: a avaliação (Etapa 6R) declara o modo medido e o número
+        # não pode depender de dependência opcional presente no ambiente.
+        self.dense_enabled = dense_enabled
         self.weights = weights  # (denso, esparso) — usados de fato na fusão
         self.client = chromadb.PersistentClient(path=persist_dir)
         try:
@@ -44,7 +49,7 @@ class HybridRetriever:
         # sentence-transformers é dependência OPCIONAL (puxa torch):
         # sem ela, dense_available=False e a fusão usa só BM25.
         self._embed_model = None
-        self.dense_available = True
+        self.dense_available = dense_enabled
         # Embeddings densos em memória, alinhados com self.bm25_corpus
         self.dense_embeddings = []
         # Reconstrói BM25/ACL do estado persistido (Etapa 4R: reinício)
@@ -59,7 +64,7 @@ class HybridRetriever:
         return self._embed_model
 
     def _embed_texts(self, texts) -> list:
-        if not texts or not self.dense_available:
+        if not texts or not self.dense_enabled or not self.dense_available:
             return []
         try:
             model = self._ensure_embed_model()

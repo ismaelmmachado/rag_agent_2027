@@ -70,6 +70,7 @@ def generate_answer(
     question: str,
     context_chunks: list[dict],
     system_prompt: str = "",
+    use_llm: bool = True,
 ) -> dict:
     """Gera resposta fundamentada nos chunks com citações.
 
@@ -97,8 +98,10 @@ def generate_answer(
     system_part = system_prompt or build_system_prompt()
     user_part = build_user_prompt(question=question, context_chunks=limpos)
 
-    # 3. Tenta LLM real
-    llm_answer = _llm_call(user_part, system_prompt=system_part)
+    # 3. Tenta LLM real (use_llm=False fixa o gerador determinístico:
+    #    a avaliação da Etapa 6R não pode depender de chave no ambiente
+    #    nem da não determinismo do modelo)
+    llm_answer = _llm_call(user_part, system_prompt=system_part) if use_llm else None
     if llm_answer:
         # Valida contra vazamento: resposta do LLM não pode ecoar injeção
         if not _PADRAO_INJECAO.search(llm_answer.replace("[trecho suspeito removido da resposta]", "")):

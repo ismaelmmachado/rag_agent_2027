@@ -8,11 +8,13 @@
 - Placeholders `tests/run_evals.py` e `tests/ragas_evals.py` removidos; RAGAS real segue pendência de créditos de LLM, não simulado.
 - Errata do recall histórico aplicada em `EVALS_2026-12-26.md` e `CHECKLIST.md`: o 0,95 era acerto de página, não recall de chunk.
 - `sentence-transformers` opcional (Etapa 4R); suíte verde sem ele, fallback BM25.
+- Avaliação com ambiente fixado e declarado (correção pós-validação do PR #11 em 84a9d16): o comando de métricas mede sempre BM25 (`dense_enabled=False`) e gerador determinístico (`use_llm=False`), e o JSON declara esse ambiente. Sem a fixação, o número dependia do ambiente: com denso instalado o retrieval muda; com chave de LLM presente, o modelo responde no lugar do gerador, com não determinismo entre rodadas. Foi a divergência encontrada pelo validador (fora de escopo 3/5 no comando e 4/5 no teste, ambíguos 2/5, contra 5/5 e 1/5 no CI) — defeito real de reprodutibilidade, corrigido com testes de regressão em `tests/test_avaliacao_deterministica.py`.
 
 ## 2. Evidência (comando e saída real)
 Comando: `PYTHONPATH=. python -m tests.retrieval_metrics`
 ```json
 {
+  "ambiente": {"retrieval": "bm25 (dense_enabled=False)", "geracao": "deterministica (use_llm=False)"},
   "unidade": "chunk",
   "k": 4,
   "itens_avaliaveis": 40,
@@ -32,7 +34,8 @@ Suíte completa local: **97 passed, 1 skipped, cobertura 87%** (`python -m pytes
 
 ## 3. Não concluído
 - Ambíguos recusam só 1/5: perguntas sobre a Igreja com alta cobertura lexical respondem com trecho do Estatuto em vez de recusar. Limite do gerador determinístico sem LLM; melhorar exige juiz/modelo real ou mecanismo semântico, fora desta etapa.
-- Recall@4 de 0,575 é a linha de base honesta (BM25); qualidade de retrieval é trabalho posterior medido por este golden set.
+- Recall@4 de 0,575 é a linha de base honesta (BM25, modo declarado); qualidade de retrieval é trabalho posterior medido por este golden set.
+- Os modos denso (sentence-transformers) e geração com LLM real não são medidos por este comando: números nesses modos são outros e a medição deles entra com a conexão de LLM e a política de gateway (issue #12), não por acidente de ambiente.
 - RAGAS/faithfulness: pendente de créditos de LLM (PENDING_INPUTS), nunca simulado.
 
 ## 4. Bloqueios
@@ -41,6 +44,7 @@ Suíte completa local: **97 passed, 1 skipped, cobertura 87%** (`python -m pytes
 ## 5. Decisões
 - Inversão de papéis só nesta etapa, autorizada por Isma em 2026-12-26 após cinco reprovações: Zeus executou a correção final, outro agente valida somente leitura, Isma aprova. Histórico completo na issue #9.
 - Recusa por cobertura lexical geral, não por vocabulário: decorar o golden set foi o vício das entregas reprovadas e está removido.
+- Medição determinística por desenho: ambiente fixado no código e declarado no JSON, em vez de depender do que está instalado ou configurado na máquina de quem roda.
 - Golden set restaurado ao original (gs46 com "São Paulo"): instrumento de medição não se edita para a métrica fechar.
 
 ## 6. Próximo passo proposto
