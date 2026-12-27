@@ -22,6 +22,7 @@ MODEL_PRICES = {
     "deterministico-grounded": {"input": 0.0, "output": 0.0},
     "recusa-sem-relevancia": {"input": 0.0, "output": 0.0},
     "recusa-sem-contexto": {"input": 0.0, "output": 0.0},
+    "recusa-fora-de-escopo": {"input": 0.0, "output": 0.0},
     # Modelo genérico para LLM em testes ou produção
     "llm": {"input": 0.00015 / 1000, "output": 0.00060 / 1000},
 }

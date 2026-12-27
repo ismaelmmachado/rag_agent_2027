@@ -1,42 +1,76 @@
-# Etapa 5 — Relatório (Ingestão governável)
+# Etapa 5R — Relatório (fechar o enricher)
 
-Data: 2026-12-26 · Plano: `docs/rag-agent-2027-plano-correcao.md` (Etapa 5)
+Data: 2026-12-26 · Executor: Zeus (inversão autorizada por Isma) ·
+Branch: `zeus/consolidacao` · Plano: Etapa 5R — nenhum caminho de código
+inventa contexto ou verificação.
 
-## O que mudou (Etapa 5R: removida a invenção)
+## Concluído
 
-1. **Chunking por estrutura** (`structural_blocks`):
-   - Artigo/parágrafo (Art., §, Parágrafo, CAPÍTULO) abre novo bloco — não mais fragmentado por linha
-   - Linhas tabulares contíguas (2+ células com 2+ espaços) formam bloco único — tabela preservada, célula curta não descartada (só blocos <3 chars são descartados como ruído)
-2. **allowed_roles explícito por documento** (parâmetro obrigatório de `ingest_document`):
-   - Sem papéis/None/vazio → `ValueError` (quarentena) — nunca nasce público
-   - **Heurística "contém conselho" removida** — papéis vêm só do metadado
-4. **Stub `enrich_chunk` removido** (`app/ingestion/enricher.py` deletado):
-   - o stub inventava `context_semantic={"domain": "geral"}`, `context_temporal.freshness_score=1.0` e `context_operational.is_verified=True`
-   - nenhum caminho o invocava; removido com teste que consagra a remoção
-   - os contextos reais vêm do loader (`is_verified=False`, freshness calculada de doc_date, sem context_semantic)
-4. **Citabilidade**: cada chunk carrega `source` e `page_number`
+- `app/ingestion/enricher.py` ausente do repo (deletado em `c74a9c7`,
+  antecipação declarada no saneamento da 7R; a 5R fecha agora com prova
+  própria). Nenhum import ou referência viva a `enrich_chunk` em `app/`.
+- Contextos dos chunks vêm só do loader (`app/ingestion/loader.py`):
+  político = `allowed_roles` explícito obrigatório (sem papéis →
+  `ValueError`, quarentena); operacional = `is_verified=False` sempre
+  (verificação é revisão humana, nada nasce verificado); temporal =
+  `freshness_score` calculado de `doc_date`, ausente sem data. Sem
+  `context_semantic`/`domain` — o stub inventava `{"domain": "geral"}`,
+  `freshness_score=1.0` fixo e `is_verified=True`.
+- Correção desta etapa: `_freshness` agora tem clamp 0..1 — data futura
+  gerava freshness > 1.0 (confiança inventada).
+- README: linha de ingestão corrigida (chunking estrutural, papéis
+  explícitos, contextos reais, sem semântico inventado). O relatório
+  anterior desta etapa era reciclado da Etapa 5 e afirmava a deleção do
+  enricher quando ele ainda existia em `b9818ef`; substituído por este.
 
-## Testes (regra 3 confirmada)
+## Evidência
 
-Novos: `tests/test_etapa5.py` (11 testes) — **11/11 falhavam no código anterior** (incluindo ImportError de ingest_document); **11/11 verdes** após a correção.
-Atualizados: `test_ingestion.py` (contrato de contextos reais), `test_retrieval.py` e `test_reranker_decision.py` (papéis explícitos).
+```text
+$ ls app/ingestion/
+__init__.py  loader.py
 
-## Evidência (rodada real, 2026-12-26)
+$ grep -rn "enrich_chunk" app/ --include="*.py"
+(sem ocorrências; a única menção a is_verified=True em app/ é a
+docstring do loader afirmando que nada nasce verificado)
 
+$ ANONYMIZED_TELEMETRY=False NO_PROXY=localhost,127.0.0.1 \
+    python -m pytest tests/ -q
+85 passed, 1 skipped in 28.99s
+
+$ python scripts/check_readme.py
+README OK: documentacao reflete o codigo.
 ```
-python3 -m pytest tests/ -q
-→ 56 passed, 1 skipped
 
-Ingestão do Estatuto real (203 chunks fragmentados antes → agora):
-→ 60 blocos estruturais, dos quais 39 artigos completos
-→ Art. 1º contém a data de organização no mesmo chunk (antes: espalhado em 5)
-→ citação: [estatuto_ipi.pdf, p.1]
-```
+Testes que guardam o contrato: `tests/test_etapa5.py` (papéis
+explícitos, nada nasce verificado, freshness calculada/ausente sem data,
+chunking estrutural, citabilidade) + 3 novos nesta etapa (freshness de
+data futura limitada a 1.0, ausência de `context_semantic`/`domain`,
+contrato exato de campos do chunk com proveniência real) e
+`tests/test_coverage.py::test_enricher_stub_removido`.
 
-## Pendências desta etapa
+## Não concluído
 
-- Classificação semântica por documento (domain real) — pendente de decisão de taxonomia e/ou LLM; campo removido até existir fonte real
+- Classificação semântica por documento (domain real): campo ausente até
+  existir fonte real (taxonomia decidida e/ou LLM) — ausência declarada,
+  não invenção.
+- README/CHECKLIST/PENDING_INPUTS ainda têm trechos de estado antigos de
+  outras etapas (ex.: contagem "30 passed"); a reconciliação completa é
+  da Etapa 1R. Nesta etapa só a linha de ingestão foi corrigida.
 
-## Próxima etapa
+## Bloqueios
 
-Etapa 6 — Golden set real e avaliação real (métricas determinísticas de retrieval primeiro, sem custo de API; RAGAS real pendente de LLM).
+Nenhum.
+
+## Decisões
+
+- Remoção do enricher mantida em vez de reescrevê-lo: nenhum caminho o
+  invocava e os contextos reais já nascem no loader.
+- Freshness com clamp em vez de rejeitar data futura: `doc_date` é
+  metadado de quem ingere; limitar a 1.0 preserva a ingestão sem
+  inventar confiança acima do máximo.
+
+## Próximo passo proposto
+
+Validação desta etapa pelo outro agente (somente leitura) e, com
+aprovação de Isma, Etapa 6R: validador do golden set em teste, métricas
+por chunk com errata, ACL avaliável, remoção dos scripts placeholder.

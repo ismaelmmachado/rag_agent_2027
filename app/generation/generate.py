@@ -28,9 +28,9 @@ def _limpa_chunk(content: str) -> str:
     return "\n".join(limpas)
 
 
-def _llm_call(prompt: str) -> str | None:
-    """Chamada ao LLM configurado (OpenRouter/OpenAI). Retorna None se
-    indisponível — nunca inventa resposta."""
+def _llm_call(user_prompt: str, system_prompt: str = "") -> str | None:
+    """Chamada ao LLM configurado (OpenRouter/OpenAI) com papéis separados
+    (system × user). Retorna None se indisponível — nunca inventa resposta."""
     import os
     from pathlib import Path
     from dotenv import load_dotenv
@@ -43,12 +43,17 @@ def _llm_call(prompt: str) -> str | None:
         return None
     try:
         import requests
+        messages = []
+        if system_prompt:
+            messages.append({"role": "system", "content": system_prompt})
+        messages.append({"role": "user", "content": user_prompt})
+
         resp = requests.post(
             "https://openrouter.ai/api/v1/chat/completions",
             headers={"Authorization": f"Bearer {key}"},
             json={
                 "model": os.getenv("LLM_MODEL", "openrouter/free"),
-                "messages": [{"role": "user", "content": prompt}],
+                "messages": messages,
                 "max_tokens": 400,
             },
             timeout=60,
@@ -65,6 +70,7 @@ def generate_answer(
     question: str,
     context_chunks: list[dict],
     system_prompt: str = "",
+    use_llm: bool = True,
 ) -> dict:
     """Gera resposta fundamentada nos chunks com citações.
 
@@ -88,12 +94,14 @@ def generate_answer(
         limpos.append({**c, "content": _limpa_chunk(c.get("content", ""))})
 
     # 2. Prompt estruturado (instruções do sistema incluem a defesa)
-    from app.generation.prompt import build_prompt
-    system_part = system_prompt or ""
-    prompt = build_prompt(question=question, context_chunks=limpos)
+    from app.generation.prompt import build_system_prompt, build_user_prompt
+    system_part = system_prompt or build_system_prompt()
+    user_part = build_user_prompt(question=question, context_chunks=limpos)
 
-    # 3. Tenta LLM real
-    llm_answer = _llm_call(f"{system_part}\n\n{prompt}" if system_part else prompt)
+    # 3. Tenta LLM real (use_llm=False fixa o gerador determinístico:
+    #    a avaliação da Etapa 6R não pode depender de chave no ambiente
+    #    nem da não determinismo do modelo)
+    llm_answer = _llm_call(user_part, system_prompt=system_part) if use_llm else None
     if llm_answer:
         # Valida contra vazamento: resposta do LLM não pode ecoar injeção
         if not _PADRAO_INJECAO.search(llm_answer.replace("[trecho suspeito removido da resposta]", "")):
@@ -120,10 +128,12 @@ def generate_answer(
         if overlap > score:
             melhor, score = c, overlap
 
-    # Threshold de segurança (Etapa 3): só responde se sobreposição significativa
-    # Pelo menos 2 tokens significativos ou 30% da pergunta
-    threshold = max(2, int(len(q_tokens) * 0.3))
-    if melhor is None or score < threshold or score == 0:
+    # Grounding (Etapas 3/6R): só responde se o melhor chunk cobre uma
+    # fração significativa da pergunta — pelo menos 2 tokens significativos
+    # E mais de 1/3 deles presentes no chunk. Cobertura baixa significa que
+    # o contexto recuperado não sustenta a pergunta (fora de escopo ou
+    # recuperação fraca): recusa explícita, nunca resposta decorada.
+    if melhor is None or score < 2 or score * 3 <= len(q_tokens):
         return {
             "answer": "Não encontrei esta informação nos documentos.",
             "citations": [],
