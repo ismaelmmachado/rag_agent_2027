@@ -21,7 +21,7 @@ Um sistema de referência para estudo de engenharia de RAG governável (**P3: Wo
 | Retrieval híbrido | ✅ | ✅ | Fusão BM25 + denso opcional (embeddings `paraphrase-multilingual-MiniLM-L12-v2` via `sentence-transformers`, dependência opcional; sem ela, só BM25 e `dense_available=False`); reinício reconstrói estado; corpus múltiplo; ACL sem fome |
 | Cache semântico | ⚠️ | ⚠️ | Chave por string exata (não semântico), sem TTL, não usado pela API — Etapa 3 corrige |
 | Planner/Executor (Plan-and-Execute) | ✅ (isolado) | ✅ | Não integrado ao `/query` |
-| FinOps (budget, `CostLimitExceeded`) | ✅ (isolado) | ✅ | Não integrado ao `/query` |
+| FinOps (budget, `CostLimitExceeded`) | ✅ | ✅ | Orçamento acumulado no servidor por usuário, header do cliente ignorado, 429 antes da geração; custo dos tokens reais; log com classe/rota/provedor e `/metrics` com `cost_by_data_class` (Etapa 8R) |
 | Observabilidade (logger JSON, middleware X-Request-ID) | ✅ | ✅ | Estatísticas no `/query` são fixas, não reais |
 | Reranker MLP | ✅ (isolado) | ⚠️ | Sem prova de ganho — Etapa 9 decide (prova ou remoção) |
 | RAGAS / golden set | ❌ | ❌ | Golden set é placeholder; métricas nunca medidas — Etapa 6 corrige |
@@ -44,7 +44,7 @@ Especificações completas em `docs/` (PRODUCT, ARCHITECTURE, DATA_MODEL, AGENT_
 |---|---|---|
 | POST | `/query` | Responde, mas com **stub** (Etapa 3 do plano ligará o pipeline real) |
 | GET | `/health` | Funcional |
-| GET | `/metrics` | Responde com zeros (sem uso agregado real ainda — Etapa 8) |
+| GET | `/metrics` | Agrega uso real da rodada: requisições, latência p95, custo total e custo por classe de dado (Etapa 8R) |
 
 Swagger UI em `/docs` (funcional, testado).
 

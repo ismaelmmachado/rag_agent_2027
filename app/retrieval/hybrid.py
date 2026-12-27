@@ -121,6 +121,9 @@ class HybridRetriever:
                 "allowed_roles": list(set(allowed)),
                 "source": source,
                 "page_number": page,
+                # Classe de sensibilidade (Etapa 8R): chunk sem classe
+                # declarada assume a mais restritiva, nunca a permissiva.
+                "data_class": c.get("data_class") or c.get("context_political", {}).get("data_class") or "sensivel",
             })
 
         # Reindexação de documento: remove chunks antigos da mesma fonte
@@ -220,6 +223,8 @@ class HybridRetriever:
                 "bm25_score": bm25[i] if i < len(bm25) else 0.0,
                 "source": self.bm25_meta[i]["source"] if i < len(self.bm25_meta) else "unknown",
                 "page_number": self.bm25_meta[i]["page_number"] if i < len(self.bm25_meta) else 0,
+                # Persistido antigo sem classe: mais restritiva (8R).
+                "data_class": (self.bm25_meta[i].get("data_class") if i < len(self.bm25_meta) else None) or "sensivel",
             })
 
         if not candidates:

@@ -37,12 +37,15 @@ para LGPD.
 - [x] **Injection indireta testada ponta a ponta.** Chunk malicioso
   indexado de verdade não comanda a resposta. Evidência: Etapa 7R
   saneada (`tests/test_etapa7.py`).
-- [ ] **`/metrics` e orçamento reais no servidor.** Estado: custo por
-  requisição já sai dos tokens reais e `/metrics` agrega valores
-  reais, mas o orçamento ainda confia no header `X-Session-Cost` do
-  cliente e `MODEL_PRICES` tem o preço genérico `"llm"`. É a Etapa
-  8R, com testes-contrato prontos (6 vermelhos pelo motivo certo) e
-  campos de classe/rota da política de gateway (issue #12).
+- [x] **`/metrics` e orçamento reais no servidor.** Etapa 8R
+  (issue #14, PR #15): orçamento acumulado no servidor por usuário
+  com header do cliente ignorado e 429 antes da geração, preço
+  genérico `"llm"` removido, classe de sensibilidade por chunk com
+  rota/provedor no log de auditoria e `cost_by_data_class` em
+  `/metrics`. Evidência: suíte 105 passed, 1 skipped, cobertura
+  86,64%, relatório `docs/validation/ETAPA8R_RELATORIO.md`.
+  Gateway/LLM real e allowlist com falha fechada seguem fora desta
+  lista, como decisão própria (issue #12).
 - [x] **Clone limpo verde no CI.** Merge da consolidação + 6R na
   `master` em `85e0aec` (2026-12-27), CI da master verde
   (run 52086048367) e clone limpo reproduzido: instalação do

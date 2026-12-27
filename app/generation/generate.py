@@ -109,7 +109,8 @@ def generate_answer(
                 {"source": c.get("source"), "page_number": c.get("page_number")}
                 for c in limpos
             ]
-            return {"answer": llm_answer, "citations": citations, "generator": "llm"}
+            import os
+            return {"answer": llm_answer, "citations": citations, "generator": os.getenv("LLM_MODEL", "openrouter/free")}
 
     # 4. Fallback determinístico: passagem mais relevante do contexto limpo
     #    (sobreposição lexical simples — grounded, sem invenção)

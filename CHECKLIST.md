@@ -41,6 +41,7 @@
 - [x] Etapa 6R — Golden set real (55 itens), métricas por chunk recall@4=0,575, ACL gs51–gs55 sem vazamento, recusas fora de escopo 5/5 e ambíguos 1/5, ambiente de medição fixado e declarado (BM25 + gerador determinístico) (`ETAPA6R_RELATORIO.md`); RAGAS real pendente de LLM
 - [x] Etapa 7 — Segurança em profundidade: prompt estruturado, injection indireta, mascaramento (`ETAPA7_RELATORIO.md`)
 - [x] Etapa 8 — Observabilidade e FinOps reais: métricas agregadas, preços com falha alta, circuit breaker 429, monitor real (`ETAPA8_RELATORIO.md`)
+- [x] Etapa 8R — Orçamento no servidor (header ignorado, 429 antes da geração), preço genérico removido, classe de sensibilidade por chunk com rota/provedor no log e `cost_by_data_class` em `/metrics`; suíte 105 passed, 1 skipped, cobertura 86,64% (`ETAPA8R_RELATORIO.md`)
 - [ ] Etapa 9 — Decisão do reranker (prova ou remoção) — pendente
 - [ ] Etapa 10 — Instalação limpa e CI — pendente
 
@@ -65,7 +66,7 @@
 1. **RAGAS real** — modelo free responde (200) mas `content: None`; precisa de créditos pagos ou modelo free não-reasoning + corpus maior
 2. **Issue #8** — payloads em espanhol não bloqueados por `sanitize_query` (2/11 novos)
 3. **Corpus maior** — PDF atual tem 1 chunk; limita métricas RAGAS e a reavaliação do reranker
-4. **/metrics com números reais** — endpoints respondem, mas métricas são zeros (dependem de rodada real)
+4. **Rodada real de métricas em produção** — `/metrics` agrega valores reais da rodada (Etapa 8R); falta rodada em produção, input humano
 
 ## Etapa 10 — Instalação limpa e CI (pendente/implementada)
 

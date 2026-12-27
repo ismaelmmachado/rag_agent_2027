@@ -8,7 +8,8 @@ from pydantic import BaseModel
 from app.observability.logger import log_request
 from app.observability.metrics import metrics_store
 from app.core.security import sanitize_query, resolve_identity, InvalidToken
-from app.finops.budget import SESSION_BUDGET_LIMIT, count_tokens, calculate_cost
+from app.core.data_class import classe_mais_restritiva, rota_e_provedor
+from app.finops.budget import SESSION_BUDGET_LIMIT, count_tokens, calculate_cost, budget_service
 from app.retrieval.cache import SemanticCache
 from app.retrieval.hybrid import HybridRetriever
 from app.generation.generate import generate_answer
@@ -38,11 +39,15 @@ def init_service():
         "data/Estatuto da IPI do Brasil.pdf",
         allowed_roles=["viewer", "admin"],
         source="estatuto_ipi.pdf",
+        # Estatuto da IPI é documento público: classe declarada (8R).
+        data_class="publica",
     )
     chunks_admin = ingest_document(
         "data/documento_admin_teste.pdf",
         allowed_roles=["admin"],
         source="documento_admin_teste.pdf",
+        # Documento admin sintético de teste: classe interna declarada.
+        data_class="interna",
     ) if __import__("os").path.exists("data/documento_admin_teste.pdf") else []
 
     chunks = chunks_publico + chunks_admin
@@ -71,13 +76,14 @@ async def query(req: QueryRequest, request: Request):
         log_request(request_id, identity["user_id"], req.question, {}, {}, {}, ["injection_blocked"])
         raise HTTPException(status_code=400, detail="Query bloqueada")
 
-    # Circuit breaker antes da geração
-    session_cost = float(request.headers.get("X-Session-Cost", "0") or 0)
-    if session_cost > SESSION_BUDGET_LIMIT:
+    # 3. Circuit breaker antes da geração (Etapa 8: orçamento no servidor)
+    try:
+        budget_service.check_budget(identity["user_id"])
+    except Exception:
         log_request(request_id, identity["user_id"], req.question, {}, {}, {}, ["cost_limit_exceeded"])
         raise HTTPException(status_code=429, detail="Cost Limit Exceeded")
 
-    # 3. Cache com papéis na chave
+    # 4. Cache com papéis na chave
     cache_hit = False
     cached = CACHE.get(query_limpa, {user_role})
     if cached is not None:
@@ -86,6 +92,7 @@ async def query(req: QueryRequest, request: Request):
             latency_ms=(time.monotonic() - inicio) * 1000,
             cost_usd=0.0,
             cache_hit=True,
+            data_class="sensivel",
         )
         log_request(
             request_id=request_id,
@@ -93,7 +100,9 @@ async def query(req: QueryRequest, request: Request):
             query=query_limpa,
             plan={},
             retrieval_stats={"hybrid_used": True, "docs_retrieved": 0, "docs_after_acl": 0, "cache_hit": True},
-            generation_stats={"model": "cache", "prompt_tokens": 0, "completion_tokens": 0, "latency_ms": round((time.monotonic() - inicio) * 1000, 2), "cost_usd": 0.0},
+            # Cache não guarda a classe da geração original: assume a
+            # mais restritiva no log (nunca rebaixa em silêncio).
+            generation_stats={"model": "cache", "prompt_tokens": 0, "completion_tokens": 0, "latency_ms": round((time.monotonic() - inicio) * 1000, 2), "cost_usd": 0.0, "data_class": "sensivel", "route": "local", "provider": "local"},
             errors=erros,
         )
         return cached
@@ -104,9 +113,13 @@ async def query(req: QueryRequest, request: Request):
 
     # 5. Geração (fallback determinístico; LLM quando configurado)
     context_chunks = [
-        {"content": r["content"], "source": r["source"], "page_number": r["page_number"]}
+        {"content": r["content"], "source": r["source"], "page_number": r["page_number"], "data_class": r.get("data_class", "sensivel")}
         for r in resultados
     ]
+    # Classe da requisição: a mais restritiva entre os chunks usados
+    # (sem chunk, desconhecida -> sensivel). É ela que a política de
+    # roteamento (issue #12) usa para decidir a rota permitida.
+    data_class = classe_mais_restritiva(c["data_class"] for c in context_chunks)
     gerado = generate_answer(question=query_limpa, context_chunks=context_chunks)
     answer = gerado["answer"]
     citacoes = gerado.get("citations", [])
@@ -129,8 +142,11 @@ async def query(req: QueryRequest, request: Request):
     c_tokens = count_tokens(answer)
     model_used = gerado.get("generator", "deterministico-grounded")
     cost_usd = calculate_cost(p_tokens, c_tokens, model_used)
+    
+    # Registra custo no servidor (Etapa 8)
+    budget_service.add_cost(identity["user_id"], cost_usd)
 
-    metrics_store.record_request(latency_ms=latency_ms, cost_usd=cost_usd, cache_hit=False)
+    metrics_store.record_request(latency_ms=latency_ms, cost_usd=cost_usd, cache_hit=False, data_class=data_class)
     log_request(
         request_id=request_id,
         user_id=identity["user_id"],
@@ -142,7 +158,12 @@ async def query(req: QueryRequest, request: Request):
             "prompt_tokens": p_tokens,
             "completion_tokens": c_tokens,
             "latency_ms": round(latency_ms, 2),
-            "cost_usd": cost_usd
+            "cost_usd": cost_usd,
+            # Auditoria da política de gateway (issue #12): classe,
+            # rota e provedor reais, sem conteúdo sensível.
+            "data_class": data_class,
+            "route": rota_e_provedor(model_used)[0],
+            "provider": rota_e_provedor(model_used)[1],
         },
         errors=erros,
     )
