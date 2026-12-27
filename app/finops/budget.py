@@ -43,14 +43,16 @@ def calculate_cost(prompt_tokens: int, completion_tokens: int, model: str) -> fl
 class SessionBudget:
     def __init__(self):
         self._user_costs = {}
+        self.total_cost = 0.0  # Backward compatibility
 
     def get_cost(self, user_id: str) -> float:
-        return self._user_costs.get(user_id, 0.0)
+        return self._user_costs.get(user_id, self.total_cost)
 
     def add_cost(self, user_id: str, cost: float):
-        self._user_costs[user_id] = self._user_costs.get(user_id, 0.0) + cost
+        self._user_costs[user_id] = self.get_cost(user_id) + cost
+        self.total_cost = sum(self._user_costs.values())
 
-    def check_budget(self, user_id: str):
+    def check_budget(self, user_id: str = "default_user"):
         if self.get_cost(user_id) > SESSION_BUDGET_LIMIT:
             raise CostLimitExceeded(f"Custo excedido para usuário {user_id}")
         return True
