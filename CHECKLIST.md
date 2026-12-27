@@ -31,7 +31,10 @@ Relatório de cada etapa em `docs/validation/`, com evidência reproduzível.
 - [x] Etapa 1R — Verdade documental completa (issue #20)
 - [x] Issue #22 — Painel de auditoria por resposta: `GET /audit/{request_id}`
   com chunks/papel/classe/rota/tokens/custo/decisão reais, fronteira de
-  papel testada, registro em memória (merge aguardando ok de Isma)
+  papel testada, registro em memória (mergeada na master em `2066a2b`)
+- [x] Issue #23 — Frontend viewer/admin: `GET /` com a mesma pergunta nos
+  dois papéis lado a lado sobre a API real, sem token embutido, citações
+  e auditoria por painel (merge aguardando ok de Isma)
 
 ## Infra e documentos
 

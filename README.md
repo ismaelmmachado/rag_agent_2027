@@ -64,6 +64,7 @@ Melhoria de retrieval é trabalho posterior, com meta numérica.
 | GET | `/health` | Funcional |
 | GET | `/metrics` | Requisições, latência, custo total e custo por classe de dado da rodada |
 | GET | `/audit/{request_id}` | Auditoria por resposta (issue #22): chunks, papel, classe, rota/provedor, tokens, custo e decisão da requisição; token no header `X-User-Token`, fronteira de papel (viewer não lê auditoria admin), sem conteúdo bruto; registro em memória, sem persistência externa |
+| GET | `/` | Frontend mínimo viewer/admin (issue #23): mesma pergunta nos dois papéis lado a lado sobre a API real, tokens digitados pelo usuário (nenhum token embutido na página), citações e auditoria da resposta exibidas por painel |
 
 Swagger UI em `/docs`.
 
@@ -96,6 +97,13 @@ curl -X POST localhost:8000/query -H 'Content-Type: application/json' \
 
 Com Docker: `cp .env.example .env`, ajuste `APP_TOKENS` e rode
 `docker compose up --build` — o Compose injeta as variáveis do `.env`.
+
+Frontend viewer/admin: com o servidor no ar, abra `http://localhost:8000/`,
+digite a pergunta e os tokens viewer e admin configurados em
+`APP_TOKENS` (a página não embute token nenhum) e envie — os dois
+painéis mostram resposta, citações e auditoria de cada papel lado a
+lado. Token inválido aparece como inválido (401) e recusa aparece
+como recusa.
 
 ## Documentação de apoio
 
