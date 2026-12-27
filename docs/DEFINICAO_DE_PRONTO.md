@@ -1,6 +1,6 @@
 # Definição de pronto — rag_agent_2027
 
-Data: 2026-12-27 (versão pós-merge da 6R). Este documento é a lista curta e verificável do
+Data: 2026-12-27 (versão pós-Etapa 10R, fechada na 1R). Este documento é a lista curta e verificável do
 que "concluído" significa para este projeto. Item só é marcado como
 feito com evidência reproduzível linkada (teste, relatório de etapa ou
 run de CI). Até todos os itens fecharem, a descrição correta do
@@ -59,9 +59,12 @@ para LGPD.
   +1 item em 20 no teste com latência ~16x e sem fonte de rótulos
   fora do instrumento de avaliação; removido com a dependência
   órfã. Evidência: `docs/validation/ETAPA9R_RELATORIO.md`.
-- [ ] **Documentação só afirma o que o código faz.** Estado: parcial —
-  erratas e relatórios das etapas reconciliados; README/CHECKLIST/
-  PENDING_INPUTS completos são a Etapa 1R, última da fila.
+- [x] **Documentação só afirma o que o código faz.** Etapa 1R
+  (issue #20): README, CHECKLIST, PENDING_INPUTS, este documento e
+  AGENTS.md reconciliados com o estado pós-10R, números da rodada
+  registrada, limites honestos e limite do `check_readme.py`
+  declarado. Evidência: `docs/validation/ETAPA1R_RELATORIO.md` e
+  contrato `tests/test_etapa1.py`.
 
 ## Fora desta lista (inputs humanos, não bloqueiam a fila)
 

@@ -1,43 +1,32 @@
-# Pendências de Input — Checklist Completo
+# Pendências de Input Humano
 
-> Estado real verificado: **30 passed, 1 skipped** (skip: RAGAS real, pendência #1) · **cobertura 85%** (>80% alvo).
+> Estado pós-Etapa 10R (2026-12-27): suíte registrada com **120 passed,
+> 1 skipped** e cobertura 88,95%. Nenhum item abaixo bloqueia a
+> estabilização; todos bloqueiam alguma medição ou decisão posterior.
+> Nenhum número dependente deles foi simulado.
 
-## 🔴 Pendências abertas (bloqueiam métricas reais)
+## Pendências abertas
 
-| # | Item | Local | Status | O que desbloqueia |
-|---|---|---|---|---|
-| 1 | **Modelo LLM com créditos** | `.env` | ⚠️ OpenRouter free responde (200), mas o modelo `openrouter/free` (nemotron reasoning) retorna `content: None`; modelos `:free` não-reasoning testados retornam 404 | Fase 4: RAGAS real (faithfulness/recall) |
-| 2 | **Rodada real de métricas em produção** | `app/api/metrics.py` | ⚠️ `/metrics` já agrega custo/latência reais e custo por classe (Etapa 8R); falta rodada em produção | DoD critério 5 |
+| # | Item | O que desbloqueia | Estado |
+|---|---|---|---|
+| 1 | **Modelo LLM com créditos** | Faithfulness/RAGAS real e qualidade de geração medida | Sem chave paga configurada; geração atual é fallback determinístico local, com recusas ambíguas em 1/5 |
+| 2 | **Corpus maior** | Métricas generalizáveis e melhoria de retrieval com meta | Corpus atual: Estatuto da IPI do Brasil + documentos sintéticos de teste; golden set de 55 itens |
+| 3 | **Rodada real de métricas em produção** | Custo, latência e orçamento observados em operação | `/metrics` agrega a rodada real e custo por classe; falta operação em produção |
+| 4 | **Decisão do gateway LLM** | Rota por classe de dado com allowlist e falha fechada | Política registrada na issue #12; nada instalado nem conectado |
 
-**Dependem de #1:** métricas RAGAS reais (Fase 4) e rodada de /metrics em produção. Reranker decidido e removido na Etapa 9R; reavaliação futura exigiria corpus rotulado fora do golden set.
+## Já resolvido, não cobrar de novo
 
-## ✅ Pendências quentes — RESOLVIDAS
-
-| # | Item | Resolução |
-|---|---|---|
-| — | Chave de API | OPENAI_API_KEY no .env (sem créditos, erro 429); OPENROUTER_API_KEY ativa (conectividade 200 OK) |
-| — | PDF real | `data/documento_exemplo.pdf`: 5 páginas, conteúdo realista, 35 chunks após ingestão |
-| — | Golden Set 50 itens | 10 facil, 20 media, 10 dificil (incl. 5 ACL viewer), 5 ambiguo, 5 fora_do_escopo — schema validado |
-| — | Issue #8 (injection espanhol) | Corrigida: sinônimos multilíngues em `PALAVRAS_PROIBIDAS`; **21/21 payloads bloqueados (100%)** |
-
-## ✅ Pendências técnicas — RESOLVIDAS
-
-| Item | Resolução |
-|---|---|
-| `requirements.txt` | 18 dependências versionadas |
-| `docker-compose.yml` + `Dockerfile` | Criados |
-| `app/api/` modularizado | query.py, health.py, metrics.py (sub-rotas em `app/main.py`) |
-| Swagger verificado | `tests/test_swagger.py` (openapi.json + /docs) |
-| monitor.py real | Código da Seção 1.3 + `baseline.json` |
-| Middleware 0% cobertura | Registrado no FastAPI + `tests/test_middleware.py` (100% coberto) |
-| Cache sem ACL na chave | Corrigido (Fase 1): hash de roles na chave do cache |
-| ACL pós-filtro | Corrigido (Fase 1): filtro aplicado antes do top-k |
-| Loader com fallback stub | Corrigido (Fase 2): pypdf direto, falha alto em PDF inválido |
+- Golden set real de 55 itens, validado em código, com ACL avaliável
+  (gs51–gs55, 0 vazamentos) e métricas por chunk reproduzíveis.
+- Scripts placeholder de avaliação removidos; RAGAS real segue pendente
+  do item 1, declarado, nunca simulado.
+- Reranker decidido e removido na Etapa 9R; reavaliação futura exigiria
+  corpus rotulado fora do golden set.
+- Clone limpo, `.env.example` com `APP_TOKENS` e CI verde provados na
+  Etapa 10R.
 
 ## Referência
 
-- Detalhes por fase: `docs/validation/` (F1–F6, FASE4_STATUS)
-- Baseline histórico dos stubs (Fase 0): `docs/validation/BASELINE_STUBS.md` — ver nota de atualização no topo
-- Checklist completo: `CHECKLIST.md`
-
-**Única ação humana necessária:** escolher caminho para #1 — (a) créditos pagos no OpenRouter/OpenAI, ou (b) identificar modelo free não-reasoning disponível no catálogo atual.
+- Critérios de conclusão: [`docs/DEFINICAO_DE_PRONTO.md`](docs/DEFINICAO_DE_PRONTO.md)
+- Relatórios e evidências: `docs/validation/`
+- Estado das etapas: [`CHECKLIST.md`](CHECKLIST.md)
