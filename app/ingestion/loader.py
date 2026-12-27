@@ -5,6 +5,8 @@ import re
 from datetime import date
 from pypdf import PdfReader
 
+from app.core.data_class import validar_data_class
+
 # Heurísticas de chunking estrutural (Etapa 5):
 # - Linha iniciando artigo/parágrafo abre novo bloco (Art., §, Parágrafo, CAPÍTULO)
 # - Linhas "tabulares" (2+ células separadas por 2+ espaços) contíguas formam
@@ -65,17 +67,22 @@ def ingest_document(
     allowed_roles: list[str] | None,
     source: str | None = None,
     doc_date: str | None = None,
+    data_class: str | None = None,
 ) -> list[dict]:
     """Ingestão governável de um documento PDF.
 
     - allowed_roles é EXPLÍCITO por documento (metadado de ingestão).
       Sem papéis definidos: rejeita (quarentena) — nunca nasce público.
+    - data_class é a classe de sensibilidade (publica|interna|sensivel),
+      distinta de allowed_roles. Sem declaração: assume a mais
+      restritiva (sensivel), nunca a mais permissiva (Etapa 8R).
     - Nada nasce is_verified=True: verificação é revisão humana.
     - freshness calculada de doc_date; sem data, campo não é inventado.
     - Chunking por estrutura: artigos e tabelas preservados, citáveis.
     """
     if not allowed_roles:
         raise ValueError("Documento sem papéis definidos (allowed_roles) — vai para quarentena")
+    classe = validar_data_class(data_class)
 
     if not os.path.exists(path):
         raise FileNotFoundError(f"PDF não encontrado: {path}")
@@ -93,6 +100,7 @@ def ingest_document(
                 "content": bloco,
                 "source": source,
                 "page_number": i + 1,
+                "data_class": classe,
                 "context_political": {"allowed_roles": list(allowed_roles)},
                 "context_operational": {"is_verified": False},
             }
@@ -106,5 +114,5 @@ def ingest_document(
 
 # Compatibilidade: código antigo chamava load_pdf — mantém assinatura com
 # papéis explícitos obrigatórios (sem default público)
-def load_pdf(path: str, allowed_roles: list[str] | None = None, source: str | None = None, doc_date: str | None = None) -> list[dict]:
-    return ingest_document(path, allowed_roles, source=source, doc_date=doc_date)
+def load_pdf(path: str, allowed_roles: list[str] | None = None, source: str | None = None, doc_date: str | None = None, data_class: str | None = None) -> list[dict]:
+    return ingest_document(path, allowed_roles, source=source, doc_date=doc_date, data_class=data_class)
