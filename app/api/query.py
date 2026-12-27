@@ -92,6 +92,7 @@ async def query(req: QueryRequest, request: Request):
             latency_ms=(time.monotonic() - inicio) * 1000,
             cost_usd=0.0,
             cache_hit=True,
+            data_class="sensivel",
         )
         log_request(
             request_id=request_id,
@@ -145,7 +146,7 @@ async def query(req: QueryRequest, request: Request):
     # Registra custo no servidor (Etapa 8)
     budget_service.add_cost(identity["user_id"], cost_usd)
 
-    metrics_store.record_request(latency_ms=latency_ms, cost_usd=cost_usd, cache_hit=False)
+    metrics_store.record_request(latency_ms=latency_ms, cost_usd=cost_usd, cache_hit=False, data_class=data_class)
     log_request(
         request_id=request_id,
         user_id=identity["user_id"],
