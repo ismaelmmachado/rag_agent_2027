@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
 from app.observability.logger import log_request
+from app.observability.audit import record_audit
 from app.observability.metrics import metrics_store
 from app.core.security import sanitize_query, resolve_identity, InvalidToken
 from app.core.data_class import classe_mais_restritiva, rota_e_provedor
@@ -56,6 +57,28 @@ def init_service():
     return RETRIEVER
 
 
+
+def _audita(request_id, role, decision, *, chunks=None, data_class="sensivel",
+            model="local", route="local", provider="local", prompt_tokens=0,
+            completion_tokens=0, cost_usd=0.0, latency_ms=0.0, cache_hit=False):
+    """Registro de auditoria por resposta (issue #22): valores reais da
+    requisição, sem conteúdo de chunk e sem pergunta crua."""
+    record_audit({
+        "request_id": request_id,
+        "role": role,
+        "decision": decision,
+        "cache_hit": cache_hit,
+        "data_class": data_class,
+        "model": model,
+        "route": route,
+        "provider": provider,
+        "prompt_tokens": prompt_tokens,
+        "completion_tokens": completion_tokens,
+        "cost_usd": cost_usd,
+        "latency_ms": round(latency_ms, 2),
+        "chunks": chunks or [],
+    })
+
 @router.post("/query")
 async def query(req: QueryRequest, request: Request):
     request_id = str(uuid.uuid4())
@@ -67,6 +90,7 @@ async def query(req: QueryRequest, request: Request):
         identity = resolve_identity(req.user_token)
     except InvalidToken:
         log_request(request_id, "unknown", req.question, {}, {}, {}, ["invalid_token"])
+        _audita(request_id, "unknown", "token_invalido")
         raise HTTPException(status_code=401, detail="Token inválido ou ausente")
     user_role = identity["role"]
 
@@ -74,6 +98,7 @@ async def query(req: QueryRequest, request: Request):
     query_limpa, bloqueada = sanitize_query(req.question)
     if bloqueada:
         log_request(request_id, identity["user_id"], req.question, {}, {}, {}, ["injection_blocked"])
+        _audita(request_id, user_role, "recusa_injection")
         raise HTTPException(status_code=400, detail="Query bloqueada")
 
     # 3. Circuit breaker antes da geração (Etapa 8: orçamento no servidor)
@@ -81,7 +106,9 @@ async def query(req: QueryRequest, request: Request):
         budget_service.check_budget(identity["user_id"])
     except Exception:
         log_request(request_id, identity["user_id"], req.question, {}, {}, {}, ["cost_limit_exceeded"])
-        raise HTTPException(status_code=429, detail="Cost Limit Exceeded")
+        _audita(request_id, user_role, "recusa_orcamento")
+        raise HTTPException(status_code=429, detail={
+            "error": "Cost Limit Exceeded", "request_id": request_id})
 
     # 4. Cache com papéis na chave
     cache_hit = False
@@ -105,7 +132,9 @@ async def query(req: QueryRequest, request: Request):
             generation_stats={"model": "cache", "prompt_tokens": 0, "completion_tokens": 0, "latency_ms": round((time.monotonic() - inicio) * 1000, 2), "cost_usd": 0.0, "data_class": "sensivel", "route": "local", "provider": "local"},
             errors=erros,
         )
-        return cached
+        _audita(request_id, user_role, "cache", model="cache",
+                latency_ms=(time.monotonic() - inicio) * 1000, cache_hit=True)
+        return {**cached, "request_id": request_id}
 
     # 4. Retrieval autorizado sobre corpus indexado na subida
     retriever = init_service()
@@ -113,7 +142,7 @@ async def query(req: QueryRequest, request: Request):
 
     # 5. Geração (fallback determinístico; LLM quando configurado)
     context_chunks = [
-        {"content": r["content"], "source": r["source"], "page_number": r["page_number"], "data_class": r.get("data_class", "sensivel")}
+        {"content": r["content"], "source": r["source"], "page_number": r.get("page_number", 0), "data_class": r.get("data_class", "sensivel")}
         for r in resultados
     ]
     # Classe da requisição: a mais restritiva entre os chunks usados
@@ -166,5 +195,24 @@ async def query(req: QueryRequest, request: Request):
             "provider": rota_e_provedor(model_used)[1],
         },
         errors=erros,
+    )
+    if model_used.startswith("recusa"):
+        decisao = "recusa_grounding"
+    elif citacoes:
+        decisao = "resposta_com_citacao"
+    else:
+        decisao = "resposta_sem_citacao"
+    _audita(
+        request_id, user_role, decisao,
+        chunks=[{
+            "chunk_id": r.get("chunk_id", ""), "source": r.get("source", ""),
+            "page_number": r.get("page_number", 0),
+            "data_class": r.get("data_class", "sensivel"),
+        } for r in resultados],
+        data_class=data_class, model=model_used,
+        route=rota_e_provedor(model_used)[0],
+        provider=rota_e_provedor(model_used)[1],
+        prompt_tokens=p_tokens, completion_tokens=c_tokens,
+        cost_usd=cost_usd, latency_ms=latency_ms,
     )
     return resposta
