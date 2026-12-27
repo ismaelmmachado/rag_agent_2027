@@ -42,7 +42,7 @@
 - [x] Etapa 7 — Segurança em profundidade: prompt estruturado, injection indireta, mascaramento (`ETAPA7_RELATORIO.md`)
 - [x] Etapa 8 — Observabilidade e FinOps reais: métricas agregadas, preços com falha alta, circuit breaker 429, monitor real (`ETAPA8_RELATORIO.md`)
 - [x] Etapa 8R — Orçamento no servidor (header ignorado, 429 antes da geração), preço genérico removido, classe de sensibilidade por chunk com rota/provedor no log e `cost_by_data_class` em `/metrics`; suíte 105 passed, 1 skipped, cobertura 86,64% (`ETAPA8R_RELATORIO.md`)
-- [ ] Etapa 9 — Decisão do reranker (prova ou remoção) — pendente
+- [x] Etapa 9R — Decisão do reranker: medido com/sem (recall@4 0,65 contra 0,60 no teste, latência ~16x) e removido com `scikit-learn` órfão, por falta de fonte de rótulos fora do golden set (`ETAPA9R_RELATORIO.md`)
 - [ ] Etapa 10 — Instalação limpa e CI — pendente
 
 **Rodada de referência 2026-12-26 (pós-Etapa 8):** 69 passed, 1 skipped · cobertura 90% · README check OK
@@ -70,7 +70,7 @@
 
 ## Etapa 10 — Instalação limpa e CI (pendente/implementada)
 
-- [x] requirements.txt enxuto e declarado direto (fastapi, uvicorn, chromadb, rank-bm25, scikit-learn, pypdf, tiktoken, structlog, pydantic, pytest, pytest-cov, httpx, python-dotenv, requests, reportlab, openrouter)
+- [x] requirements.txt enxuto e declarado direto (fastapi, uvicorn, chromadb, rank-bm25, pypdf, tiktoken, structlog, pydantic, pytest, pytest-cov, httpx, python-dotenv, requests, reportlab, openrouter)
 - [x] .dockerignore impedindo .env na imagem
 - [x] docker-compose volumes alinhados (/app/data, /app/chroma_db)
 - [x] CI GitHub Actions (instalação limpa, testes, cobertura ≥80%, check README)

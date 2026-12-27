@@ -23,7 +23,7 @@ Um sistema de referência para estudo de engenharia de RAG governável (**P3: Wo
 | Planner/Executor (Plan-and-Execute) | ✅ (isolado) | ✅ | Não integrado ao `/query` |
 | FinOps (budget, `CostLimitExceeded`) | ✅ | ✅ | Orçamento acumulado no servidor por usuário, header do cliente ignorado, 429 antes da geração; custo dos tokens reais; log com classe/rota/provedor e `/metrics` com `cost_by_data_class` (Etapa 8R) |
 | Observabilidade (logger JSON, middleware X-Request-ID) | ✅ | ✅ | Estatísticas no `/query` são fixas, não reais |
-| Reranker MLP | ✅ (isolado) | ⚠️ | Sem prova de ganho — Etapa 9 decide (prova ou remoção) |
+| Reranker MLP | ❌ removido (Etapa 9R) | — | Medido com/sem no golden set (recall@4 0,65 contra 0,60 no teste, latência ~16x); removido por não haver fonte de rótulos de treino fora do instrumento de avaliação — ver `docs/validation/ETAPA9R_RELATORIO.md` |
 | RAGAS / golden set | ❌ | ❌ | Golden set é placeholder; métricas nunca medidas — Etapa 6 corrige |
 
 **Cobertura:** 85% (`pytest --cov=app`) — ver [Baseline](docs/validation/BASELINE_2026-12-26.md).
@@ -32,7 +32,7 @@ Um sistema de referência para estudo de engenharia de RAG governável (**P3: Wo
 
 ```text
 Interface (FastAPI) → Segurança/Identidade → Orquestração (Plan-and-Execute)
-    → Recuperação (híbrida + Reranker + Cache) → Contexto/Dados (4 camadas)
+    → Recuperação (híbrida + Cache) → Contexto/Dados (4 camadas)
     → Geração (LLM + Model Tiering) → Observabilidade/FinOps
 ```
 

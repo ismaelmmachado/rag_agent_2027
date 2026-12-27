@@ -51,6 +51,11 @@ para LGPD.
   (run 52086048367) e clone limpo reproduzido: instalação do
   `requirements.txt` e suíte completa com 100 passed, 1 skipped,
   cobertura 86,74%.
+- [x] **Componente sem prova não fica.** Reranker MLP medido com/sem
+  no golden set fora do treino (Etapa 9R, issue #16): ganho de
+  +1 item em 20 no teste com latência ~16x e sem fonte de rótulos
+  fora do instrumento de avaliação; removido com a dependência
+  órfã. Evidência: `docs/validation/ETAPA9R_RELATORIO.md`.
 - [ ] **Documentação só afirma o que o código faz.** Estado: parcial —
   erratas e relatórios das etapas reconciliados; README/CHECKLIST/
   PENDING_INPUTS completos são a Etapa 1R, última da fila.
