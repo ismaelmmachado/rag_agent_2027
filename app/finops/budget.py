@@ -18,6 +18,10 @@ MODEL_PRICES = {
     "gpt-4o": {"input": 0.0025 / 1000, "output": 0.01 / 1000},
     # OpenRouter free models custam 0 ao usuário, mas declaramos o preço de tabela 0
     "openrouter/free": {"input": 0.0, "output": 0.0},
+    # Groq tier gratuito (issue #12): custo zero dentro da cota oficial;
+    # teto diário de tokens no gateway, não preço inventado.
+    "openai/gpt-oss-20b": {"input": 0.0, "output": 0.0},
+    "openai/gpt-oss-120b": {"input": 0.0, "output": 0.0},
     # Fallback determinístico e recusas locais (Etapa 3/8)
     "deterministico-grounded": {"input": 0.0, "output": 0.0},
     "recusa-sem-relevancia": {"input": 0.0, "output": 0.0},
