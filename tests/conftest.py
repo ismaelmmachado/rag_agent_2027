@@ -9,3 +9,5 @@ def _ambiente_deterministico(monkeypatch):
     monkeypatch.setenv("APP_TOKENS", "tok_viewer:viewer,tok_admin:admin,tok_test:viewer")
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("GATEWAY_ENABLED", raising=False)
