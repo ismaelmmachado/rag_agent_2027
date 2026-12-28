@@ -60,7 +60,7 @@ def generate_answer(
     context_chunks: list[dict],
     system_prompt: str = "",
     use_llm: bool = True,
-    data_class: str = "sensivel",
+    data_class: str | None = None,
     gateway_client=None,
 ) -> dict:
     """Gera resposta fundamentada nos chunks com citações.
@@ -96,7 +96,7 @@ def generate_answer(
     # 3. Tenta LLM real (use_llm=False fixa o gerador determinístico:
     #    a avaliação da Etapa 6R não pode depender de chave no ambiente
     #    nem da não determinismo do modelo)
-    _CLASSE_REQUISICAO.set(data_class)
+    _CLASSE_REQUISICAO.set(data_class or _CLASSE_REQUISICAO.get())
     _CLIENTE_GATEWAY.set(gateway_client)
     resultado_llm = _llm_call(user_part, system_prompt=system_part) if use_llm else None
     llm_answer = resultado_llm.get("content") if isinstance(resultado_llm, dict) else resultado_llm
