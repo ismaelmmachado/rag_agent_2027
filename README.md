@@ -113,6 +113,8 @@ como recusa.
 
 ## Documentação de apoio
 
+- [`MANUAL.md`](MANUAL.md) — manual prático passo a passo: instalar,
+  configurar, perguntar, auditar, ligar o gateway e medir
 - [`docs/DEFINICAO_DE_PRONTO.md`](docs/DEFINICAO_DE_PRONTO.md) — critérios
   verificáveis de conclusão, com evidência por item
 - [`docs/validation/`](docs/validation/) — relatórios de etapa com evidências
