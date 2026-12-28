@@ -163,7 +163,7 @@ async def query(req: QueryRequest, request: Request):
     # (sem chunk, desconhecida -> sensivel). É ela que a política de
     # roteamento (issue #12) usa para decidir a rota permitida.
     data_class = classe_mais_restritiva(c["data_class"] for c in context_chunks)
-    gerado = generate_answer(question=query_limpa, context_chunks=context_chunks)
+    gerado = generate_answer(question=query_limpa, context_chunks=context_chunks, data_class=data_class)
     answer = gerado["answer"]
     citacoes = gerado.get("citations", [])
 
@@ -181,8 +181,10 @@ async def query(req: QueryRequest, request: Request):
     # Cálculo de tokens e custo reais (Etapa 3 / Etapa 8)
     # prompt_tokens estimado: question + context
     context_text = "\n".join([c["content"] for c in context_chunks])
-    p_tokens = count_tokens(req.question + context_text)
-    c_tokens = count_tokens(answer)
+    # Tokens reais do provedor quando houve gateway; estimativa local
+    # só no caminho determinístico.
+    p_tokens = gerado.get("prompt_tokens") or count_tokens(req.question + context_text)
+    c_tokens = gerado.get("completion_tokens") or count_tokens(answer)
     model_used = gerado.get("generator", "deterministico-grounded")
     cost_usd = calculate_cost(p_tokens, c_tokens, model_used)
     
@@ -205,8 +207,8 @@ async def query(req: QueryRequest, request: Request):
             # Auditoria da política de gateway (issue #12): classe,
             # rota e provedor reais, sem conteúdo sensível.
             "data_class": data_class,
-            "route": rota_e_provedor(model_used)[0],
-            "provider": rota_e_provedor(model_used)[1],
+            "route": gerado.get("route") or rota_e_provedor(model_used)[0],
+            "provider": gerado.get("provider") or rota_e_provedor(model_used)[1],
         },
         errors=erros,
     )
@@ -224,8 +226,8 @@ async def query(req: QueryRequest, request: Request):
             "data_class": r.get("data_class", "sensivel"),
         } for r in resultados],
         data_class=data_class, model=model_used,
-        route=rota_e_provedor(model_used)[0],
-        provider=rota_e_provedor(model_used)[1],
+        route=gerado.get("route") or rota_e_provedor(model_used)[0],
+        provider=gerado.get("provider") or rota_e_provedor(model_used)[1],
         prompt_tokens=p_tokens, completion_tokens=c_tokens,
         cost_usd=cost_usd, latency_ms=latency_ms,
         trechos_neutralizados=gerado.get("trechos_neutralizados", 0),
