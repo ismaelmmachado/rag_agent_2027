@@ -1,7 +1,7 @@
 # Checklist de Execução (Estado Atual)
 
-> Atualizado em 2026-12-27, pós-Etapa 10R. Rodada de referência registrada:
-> suíte **120 passed, 1 skipped**, cobertura 88,95% (Etapa 10R); retrieval
+> Atualizado em 2026-12-27, pós-issue #24. Rodada de referência registrada:
+> suíte **158 passed, 1 skipped**, cobertura 91% (issue #24); retrieval
 > por chunk recall@4 0,575 e precision@4 0,14375 (Etapa 6R, ambiente
 > declarado BM25 + gerador determinístico).
 
@@ -37,8 +37,8 @@ Relatório de cada etapa em `docs/validation/`, com evidência reproduzível.
   e auditoria por painel (mergeada na master em `2da8cd4`)
 - [x] Issue #24 — Laboratório de injection: 6 cenários medidos no
   `/query` real com corpus malicioso isolado, ACL re-checada no
-  `/query` e neutralização registrada na auditoria (merge aguardando
-  ok de Isma)
+  `/query` e neutralização registrada na auditoria (mergeada na
+  master em `2c5450c`)
 
 ## Infra e documentos
 
