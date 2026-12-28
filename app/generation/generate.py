@@ -31,42 +31,28 @@ def _limpa_chunk(content: str) -> tuple[str, int]:
     return "\n".join(limpas), neutralizados
 
 
-def _llm_call(user_prompt: str, system_prompt: str = "") -> str | None:
-    """Chamada ao LLM configurado (OpenRouter/OpenAI) com papéis separados
-    (system × user). Retorna None se indisponível — nunca inventa resposta."""
-    import os
-    from pathlib import Path
-    from dotenv import load_dotenv
+import contextvars
 
-    env = Path(__file__).parent.parent.parent / ".env"
-    if env.exists():
-        load_dotenv(env)
-    key = os.getenv("OPENROUTER_API_KEY") or os.getenv("OPENAI_API_KEY")
-    if not key:
-        return None
-    try:
-        import requests
-        messages = []
-        if system_prompt:
-            messages.append({"role": "system", "content": system_prompt})
-        messages.append({"role": "user", "content": user_prompt})
+# Classe da requisição viaja com a geração (issue #12): quem chama
+# declara a classe; sem declaração, a mais restritiva — nunca pública
+# por omissão.
+_CLASSE_REQUISICAO = contextvars.ContextVar(
+    "classe_requisicao", default="sensivel")
+_CLIENTE_GATEWAY = contextvars.ContextVar("cliente_gateway", default=None)
 
-        resp = requests.post(
-            "https://openrouter.ai/api/v1/chat/completions",
-            headers={"Authorization": f"Bearer {key}"},
-            json={
-                "model": os.getenv("LLM_MODEL", "openrouter/free"),
-                "messages": messages,
-                "max_tokens": 400,
-            },
-            timeout=60,
-        )
-        if resp.status_code != 200:
-            return None
-        content = resp.json()["choices"][0]["message"].get("content")
-        return content.strip() if content else None
-    except Exception:
-        return None
+
+def _llm_call(user_prompt: str, system_prompt: str = "") -> dict | None:
+    """Chamada externa somente pelo gateway (issue #12): allowlist por
+    classe, falha fechada, chave só de ambiente. Sem gateway
+    configurado ou rota negada, retorna None — fallback local.
+    O caminho antigo (qualquer classe -> OpenRouter) foi removido."""
+    from app.generation.gateway import chamar_gateway
+    messages = []
+    if system_prompt:
+        messages.append({"role": "system", "content": system_prompt})
+    messages.append({"role": "user", "content": user_prompt})
+    return chamar_gateway(messages, _CLASSE_REQUISICAO.get(),
+                          client=_CLIENTE_GATEWAY.get())
 
 
 def generate_answer(
@@ -74,6 +60,8 @@ def generate_answer(
     context_chunks: list[dict],
     system_prompt: str = "",
     use_llm: bool = True,
+    data_class: str | None = None,
+    gateway_client=None,
 ) -> dict:
     """Gera resposta fundamentada nos chunks com citações.
 
@@ -89,6 +77,7 @@ def generate_answer(
             "answer": "Não encontrei esta informação nos documentos.",
             "citations": [],
             "generator": "recusa-sem-contexto",
+            "route": "local", "provider": "local",
         }
 
     # 1. Limpa injeções do contexto recuperado (dado não confiável)
@@ -107,7 +96,10 @@ def generate_answer(
     # 3. Tenta LLM real (use_llm=False fixa o gerador determinístico:
     #    a avaliação da Etapa 6R não pode depender de chave no ambiente
     #    nem da não determinismo do modelo)
-    llm_answer = _llm_call(user_part, system_prompt=system_part) if use_llm else None
+    _CLASSE_REQUISICAO.set(data_class or _CLASSE_REQUISICAO.get())
+    _CLIENTE_GATEWAY.set(gateway_client)
+    resultado_llm = _llm_call(user_part, system_prompt=system_part) if use_llm else None
+    llm_answer = resultado_llm.get("content") if isinstance(resultado_llm, dict) else resultado_llm
     if llm_answer:
         # Valida contra vazamento: resposta do LLM não pode ecoar injeção
         if not _PADRAO_INJECAO.search(llm_answer.replace("[trecho suspeito removido da resposta]", "")):
@@ -115,8 +107,13 @@ def generate_answer(
                 {"source": c.get("source"), "page_number": c.get("page_number")}
                 for c in limpos
             ]
-            import os
-            return {"answer": llm_answer, "citations": citations, "generator": os.getenv("LLM_MODEL", "openrouter/free"), "trechos_neutralizados": trechos_neutralizados}
+            return {"answer": llm_answer, "citations": citations,
+                    "generator": resultado_llm.get("model", "gateway"),
+                    "route": resultado_llm.get("route", "gateway"),
+                    "provider": resultado_llm.get("provider", "groq"),
+                    "prompt_tokens": resultado_llm.get("prompt_tokens", 0),
+                    "completion_tokens": resultado_llm.get("completion_tokens", 0),
+                    "trechos_neutralizados": trechos_neutralizados}
 
     # 4. Fallback determinístico: passagem mais relevante do contexto limpo
     #    (sobreposição lexical simples — grounded, sem invenção)
@@ -145,6 +142,7 @@ def generate_answer(
             "answer": "Não encontrei esta informação nos documentos.",
             "citations": [],
             "generator": "recusa-sem-relevancia",
+            "route": "local", "provider": "local",
             "trechos_neutralizados": trechos_neutralizados,
         }
 
@@ -153,5 +151,6 @@ def generate_answer(
         "answer": melhor["content"],
         "citations": citations,
         "generator": "deterministico-grounded",
+        "route": "local", "provider": "local",
         "trechos_neutralizados": trechos_neutralizados,
     }

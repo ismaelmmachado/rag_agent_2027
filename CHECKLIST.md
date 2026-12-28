@@ -1,7 +1,7 @@
 # Checklist de Execução (Estado Atual)
 
 > Atualizado em 2026-12-27, pós-issue #24. Rodada de referência registrada:
-> suíte **158 passed, 1 skipped**, cobertura 91% (issue #24); retrieval
+> suíte **170 passed, 1 skipped** (issue #12, branch aguardando merge); retrieval
 > por chunk recall@4 0,575 e precision@4 0,14375 (Etapa 6R, ambiente
 > declarado BM25 + gerador determinístico).
 
@@ -59,8 +59,9 @@ Relatório de cada etapa em `docs/validation/`, com evidência reproduzível.
    qualidade e generalização das métricas.
 3. **Rodada real de métricas em produção** — `/metrics` agrega valores
    reais da rodada; falta operação real.
-4. **Gateway LLM** — política de rota por classe registrada na issue #12;
-   implementação e allowlist com falha fechada aguardam decisão.
+4. **Gateway LLM** — implementado na issue #12 (allowlist por classe,
+   falha fechada, medição real inicial); merge e ZDR/limites da conta
+   aguardam Isma.
 5. **Qualidade de retrieval** — recall@4 0,575 é baixo; melhoria posterior
    com meta numérica, fora da estabilização.
 
