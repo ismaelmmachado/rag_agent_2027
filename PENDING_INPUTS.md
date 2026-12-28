@@ -1,7 +1,7 @@
 # Pendências de Input Humano
 
-> Estado pós-Etapa 10R (2026-12-27): suíte registrada com **120 passed,
-> 1 skipped** e cobertura 88,95%. Nenhum item abaixo bloqueia a
+> Estado pós-issue #24 (2026-12-27): suíte registrada com **158 passed,
+> 1 skipped** e cobertura 91%. Nenhum item abaixo bloqueia a
 > estabilização; todos bloqueiam alguma medição ou decisão posterior.
 > Nenhum número dependente deles foi simulado.
 
