@@ -13,7 +13,7 @@ from app.core.data_class import classe_mais_restritiva, rota_e_provedor
 from app.finops.budget import SESSION_BUDGET_LIMIT, count_tokens, calculate_cost, budget_service
 from app.retrieval.cache import SemanticCache
 from app.retrieval.hybrid import HybridRetriever
-from app.generation.generate import generate_answer
+from app.generation.generate import generate_answer, _CLASSE_REQUISICAO
 
 router = APIRouter()
 
@@ -163,7 +163,8 @@ async def query(req: QueryRequest, request: Request):
     # (sem chunk, desconhecida -> sensivel). É ela que a política de
     # roteamento (issue #12) usa para decidir a rota permitida.
     data_class = classe_mais_restritiva(c["data_class"] for c in context_chunks)
-    gerado = generate_answer(question=query_limpa, context_chunks=context_chunks, data_class=data_class)
+    _CLASSE_REQUISICAO.set(data_class)
+    gerado = generate_answer(question=query_limpa, context_chunks=context_chunks)
     answer = gerado["answer"]
     citacoes = gerado.get("citations", [])
 
