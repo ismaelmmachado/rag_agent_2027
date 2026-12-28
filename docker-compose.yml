@@ -7,9 +7,13 @@ services:
       - .env
     environment:
       - APP_TOKENS=${APP_TOKENS:-}
-      - LLM_MODEL=${LLM_MODEL:-openrouter/free}
+      - LLM_MODEL=${LLM_MODEL:-openai/gpt-oss-20b}
       - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - GATEWAY_ENABLED=${GATEWAY_ENABLED:-false}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - GATEWAY_MODEL=${GATEWAY_MODEL:-openai/gpt-oss-20b}
+      - GATEWAY_DAILY_TOKEN_LIMIT=${GATEWAY_DAILY_TOKEN_LIMIT:-200000}
     volumes:
       # Volumes alinhados aos caminhos usados pelo código
       - ./data:/app/data
