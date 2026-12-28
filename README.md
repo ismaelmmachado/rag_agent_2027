@@ -49,10 +49,10 @@ Melhoria de retrieval é trabalho posterior, com meta numérica.
 ## Limites honestos
 
 - Corpus pequeno: Estatuto da IPI do Brasil + documentos sintéticos de teste.
-- Sem LLM real medido: faithfulness/RAGAS dependem de modelo com créditos
-  (input humano em [`PENDING_INPUTS.md`](PENDING_INPUTS.md)).
-- Gateway LLM e allowlist de rota por classe com falha fechada estão fora
-  do código atual; política registrada na issue #12, aguardando decisão.
+- Gateway LLM (issue #12): tier gratuito Groq só para classe pública,
+  com allowlist e falha fechada; interna/sensível nunca sai do ambiente.
+  Medição real inicial: ambíguos 5/5, faithfulness 7/10 em amostra
+  pequena, injection 5/5 com LLM. RAGAS completo segue pendente.
 - Sem rodada real de métricas em produção.
 - Contexto semântico/domain não é inventado: não existe até haver fonte.
 
