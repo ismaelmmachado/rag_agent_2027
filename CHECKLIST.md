@@ -1,7 +1,7 @@
 # Checklist de Execução (Estado Atual)
 
-> Atualizado em 2026-12-31, pós-issue #38. Rodada de referência registrada:
-> suíte **204 passed, 1 skipped**, cobertura 92% de `app/`; retrieval
+> Atualizado em 2026-12-31, pós-issue #35. Rodada de referência registrada:
+> suíte **216 passed, 1 skipped**, cobertura 94% de `app/`; retrieval
 > por chunk recall@4 0,575 e precision@4 0,14375 (Etapa 6R, ambiente
 > declarado BM25 + gerador determinístico).
 
@@ -51,6 +51,11 @@ Relatório de cada etapa em `docs/validation/`, com evidência reproduzível.
   exposição pública só por override explícito de exemplo (não
   ativado), chaves de provedor removido fora do Compose, contrato em
   `tests/test_compose_seguro.py`
+- [x] Issue #35 — Primeira execução sem travar no download do modelo:
+  `RAG_RETRIEVAL_MODE=bm25|auto|dense`, padrão `auto` sem download
+  (só cache local), `dense` com timeout `RAG_EMBED_TIMEOUT_S` e
+  fallback BM25 declarado, `/health` declarando o modo; contrato em
+  `tests/test_issue35_primeira_execucao.py`
 
 ## Infra e documentos
 

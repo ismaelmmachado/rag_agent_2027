@@ -1,7 +1,7 @@
 # Pendências de Input Humano
 
-> Estado pós-issue #38 (2026-12-31): suíte registrada com **204 passed,
-> 1 skipped** e cobertura 92%. Nenhum item abaixo bloqueia a
+> Estado pós-issue #35 (2026-12-31): suíte registrada com **216 passed,
+> 1 skipped** e cobertura 94%. Nenhum item abaixo bloqueia a
 > estabilização; todos bloqueiam alguma medição ou decisão posterior.
 > Nenhum número dependente deles foi simulado.
 
@@ -25,6 +25,9 @@
   Etapa 10R.
 - Compose fechado por padrão (bind `127.0.0.1`, issue #38); exposição
   pública só por override explícito, decisão de quem opera.
+- Primeira execução sem travar no download do modelo (issue #35):
+  padrão `auto` sem download, offline forçado ou download com timeout
+  por configuração; nada pendente de input humano.
 - Gateway LLM (issue #12) mergeado; ZDR e limites da conta Groq
   confirmados por Isma em 2026-12-28 (relatório da issue #6).
 

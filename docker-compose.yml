@@ -15,6 +15,10 @@ services:
       - GROQ_API_KEY=${GROQ_API_KEY:-}
       - GATEWAY_MODEL=${GATEWAY_MODEL:-openai/gpt-oss-20b}
       - GATEWAY_DAILY_TOKEN_LIMIT=${GATEWAY_DAILY_TOKEN_LIMIT:-200000}
+      # Retrieval (issue #35): padrão auto, sem download na primeira
+      # execução; bm25 força offline, dense baixa com timeout.
+      - RAG_RETRIEVAL_MODE=${RAG_RETRIEVAL_MODE:-auto}
+      - RAG_EMBED_TIMEOUT_S=${RAG_EMBED_TIMEOUT_S:-60}
     volumes:
       # Volumes alinhados aos caminhos usados pelo código
       - ./data:/app/data
