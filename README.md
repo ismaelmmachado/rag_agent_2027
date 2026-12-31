@@ -3,7 +3,7 @@
 > **Status: protótipo educacional de arquitetura RAG governável, validação de
 > qualidade em andamento.** Não está pronto para cliente nem para LGPD. O
 > caminho principal está ligado e testado; a qualidade de busca ainda é baixa
-> e nenhuma métrica de faithfulness/RAGAS foi medida com LLM real.
+> (recall@4 0,575) e RAGAS completo ainda não foi medido.
 
 ## O que é
 
@@ -17,7 +17,7 @@ O planner/executor determinístico existe como componente isolado e testado;
 **não** está no caminho do `/query`. Componente fora do caminho real não é
 contado como entregue.
 
-## Estado real do código (2026-12-27, pós-Etapa 10R)
+## Estado real do código (2026-12-31, pós-limpeza documental da issue #36)
 
 | Componente | Estado comprovado |
 |---|---|
@@ -27,15 +27,16 @@ contado como entregue.
 | Ingestão | PDF via pypdf, chunking estrutural, `allowed_roles` explícito obrigatório (sem papéis → quarentena), classe de sensibilidade declarada ou mais restritiva por padrão; nada nasce verificado |
 | Retrieval | BM25 + denso opcional (`sentence-transformers`, dependência opcional comentada no `requirements.txt`; sem ela, só BM25 e `dense_available=False`); reinício reconstrói estado; corpus múltiplo; ACL antes do top-k |
 | Cache | Chave exata por pergunta + papéis, usado pela API; não é cache semântico e não tem TTL |
-| Geração | Fallback determinístico local com grounding e citações; LLM opcional quando configurado, ainda sem medição real de qualidade |
+| Geração | Fallback determinístico local com grounding e citações; gateway LLM opcional com allowlist por classe (issue #12), faithfulness medida em amostra |
 | FinOps | Orçamento acumulado no servidor por usuário, header do cliente ignorado, 429 antes da geração; custo dos tokens reais; log com classe/rota/provedor; `/metrics` com `cost_by_data_class` (Etapa 8R) |
 | Reranker | Removido na Etapa 9R após medição com/sem: ganho de +1 item em 20 no teste, latência ~16x e sem fonte de rótulos fora do golden set |
 | Avaliação | Golden set real de 55 itens; comando único reproduzível com ambiente declarado (BM25, gerador determinístico) |
 
 ### Números da rodada registrada
 
-- Suíte pós-Etapa 10R: **120 passed, 1 skipped**, cobertura 88,95%; clone
-  limpo seguindo este README responde `/query` autenticado (Etapa 10R).
+- Suíte registrada em 2026-12-31: **196 passed, 1 skipped**, cobertura
+  92% de `app/`. Clone limpo seguindo este README responde `/query`
+  autenticado (provado na Etapa 10R).
 - Retrieval por chunk (Etapa 6R): recall@4 **0,575**, precision@4
   **0,14375**, 40 itens avaliáveis, 17 sem hit. O recall histórico de 0,95
   era acerto de página, com errata registrada.
@@ -51,8 +52,9 @@ Melhoria de retrieval é trabalho posterior, com meta numérica.
 - Corpus pequeno: Estatuto da IPI do Brasil + documentos sintéticos de teste.
 - Gateway LLM (issue #12): tier gratuito Groq só para classe pública,
   com allowlist e falha fechada; interna/sensível nunca sai do ambiente.
-  Medição real inicial: ambíguos 5/5, faithfulness 7/10 em amostra
-  pequena, injection 5/5 com LLM. RAGAS completo segue pendente.
+  Medição real: ambíguos 5/5, injection 5/5 com LLM e faithfulness
+  23/26 = 0,885 nos 40 itens avaliáveis (issue #6, juiz da mesma
+  família do gerador). RAGAS completo segue pendente.
 - Sem rodada real de métricas em produção.
 - Contexto semântico/domain não é inventado: não existe até haver fonte.
 
@@ -121,11 +123,19 @@ como recusa.
 - [`CHECKLIST.md`](CHECKLIST.md) — estado das etapas do plano de correção
 - [`PENDING_INPUTS.md`](PENDING_INPUTS.md) — inputs humanos pendentes
 - [`AGENTS.md`](AGENTS.md) — protocolo de trabalho neste repositório
+- [`CASES.md`](CASES.md) — cenários hipotéticos sobre o pipeline real
+- [`GLOSSARY.md`](GLOSSARY.md) — termos do domínio como o código os usa
+- [`docs/archive/`](docs/archive/) — documentos históricos arquivados
+  em 2026-12-31 por afirmarem estado falso; não descrevem o estado atual
 
 ## Manutenção
 
 Antes de declarar qualquer tarefa concluída, rode
 `python3 scripts/check_readme.py`. Ele verifica endpoints, arquivos, testes e
-módulos mencionados neste README; **não verifica** a verdade semântica das
-afirmações, números ou estado dos componentes — isso é conferido pelos
-testes-contrato de etapa e pelos relatórios em `docs/validation/`.
+módulos mencionados neste README e varre os `.md` da raiz contra
+afirmações falsas conhecidas (stubs, chave de provedor removido como
+caminho, reranker removido citado como presente, contagens de
+suíte divergentes); **não verifica**
+a verdade semântica das demais afirmações nem se a contagem
+declarada é a da rodada atual — isso é conferido pelos testes-contrato
+de etapa e pelos relatórios em `docs/validation/`.

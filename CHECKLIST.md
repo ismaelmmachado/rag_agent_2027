@@ -1,7 +1,7 @@
 # Checklist de Execução (Estado Atual)
 
-> Atualizado em 2026-12-27, pós-issue #24. Rodada de referência registrada:
-> suíte **170 passed, 1 skipped** (issue #12, branch aguardando merge); retrieval
+> Atualizado em 2026-12-31, pós-issue #36. Rodada de referência registrada:
+> suíte **196 passed, 1 skipped**, cobertura 92% de `app/`; retrieval
 > por chunk recall@4 0,575 e precision@4 0,14375 (Etapa 6R, ambiente
 > declarado BM25 + gerador determinístico).
 
@@ -22,9 +22,9 @@ Relatório de cada etapa em `docs/validation/`, com evidência reproduzível.
 - [x] Etapa 8R — Orçamento no servidor (header ignorado, 429 antes da
   geração), preço genérico removido, classe de sensibilidade por chunk com
   rota/provedor no log e `cost_by_data_class` em `/metrics`
-- [x] Etapa 9R — Reranker medido com/sem (recall@4 0,65 contra 0,60 no
-  teste, latência ~16x) e removido com a dependência órfã, por falta de
-  fonte de rótulos fora do golden set
+- [x] Etapa 9R — Reranker removido após medição com/sem (recall@4 0,65
+  contra 0,60 no teste, latência ~16x), com a dependência órfã, por
+  falta de fonte de rótulos fora do golden set
 - [x] Etapa 10R — Instalação limpa: `.env.example`/Compose completos,
   código morto removido, README executável, clone limpo respondendo
   `/query` autenticado, CI verde
@@ -39,6 +39,14 @@ Relatório de cada etapa em `docs/validation/`, com evidência reproduzível.
   `/query` real com corpus malicioso isolado, ACL re-checada no
   `/query` e neutralização registrada na auditoria (mergeada na
   master em `2c5450c`)
+- [x] Issue #12 — Gateway LLM com allowlist por classe de dado e falha
+  fechada; só classe pública sai do ambiente
+- [x] Issue #6 — Faithfulness com LLM real nos 40 itens avaliáveis:
+  23/26 = 0,885 entre julgadas, script reproduzível
+- [x] Issue #36 — Limpeza documental: 5 `.md` falsos arquivados em
+  `docs/archive/`, `CASES.md`/`GLOSSARY.md` corrigidos, plano de
+  correção em fonte única, `reports/evals.json` placeholder apagado e
+  `check_readme.py` cobrindo os `.md` da raiz
 
 ## Infra e documentos
 
@@ -53,15 +61,14 @@ Relatório de cada etapa em `docs/validation/`, com evidência reproduzível.
 
 ## Pendências restantes (sem maquiagem)
 
-1. **Faithfulness/RAGAS real** — depende de modelo LLM com créditos;
-   nenhum número foi simulado.
+1. **RAGAS completo** — faithfulness medida (23/26); answer relevancy e
+   context precision/recall com juiz ainda não rodados.
 2. **Corpus maior** — Estatuto + documentos sintéticos de teste limitam
    qualidade e generalização das métricas.
 3. **Rodada real de métricas em produção** — `/metrics` agrega valores
    reais da rodada; falta operação real.
-4. **Gateway LLM** — implementado na issue #12 (allowlist por classe,
-   falha fechada, medição real inicial); merge e ZDR/limites da conta
-   aguardam Isma.
+4. **Qualidade de retrieval** — ver item 5; gateway e ZDR já resolvidos
+   (issues #12 e #6).
 5. **Qualidade de retrieval** — recall@4 0,575 é baixo; melhoria posterior
    com meta numérica, fora da estabilização.
 

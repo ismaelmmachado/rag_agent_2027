@@ -182,7 +182,7 @@ python -m pytest tests/ -q
 Use `python -m pytest`, não o binário `pytest` direto: sem a raiz do
 repositório no caminho, a coleta quebra com
 `ModuleNotFoundError: No module named 'app'`. Resultado registrado em
-2026-12-28: **174 passed, 1 skipped**. A suíte não faz chamada externa:
+2026-12-31: **196 passed, 1 skipped**. A suíte não faz chamada externa:
 o gateway é testado com cliente simulado.
 
 Conferência de que o README reflete o código:
