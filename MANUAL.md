@@ -222,7 +222,9 @@ python -m pytest tests/ -q
 Use `python -m pytest`, não o binário `pytest` direto: sem a raiz do
 repositório no caminho, a coleta quebra com
 `ModuleNotFoundError: No module named 'app'`. Resultado registrado em
-2026-12-31: **258 passed, 1 skipped**. A suíte não faz chamada externa:
+2026-12-31: **263 passed, 1 skipped** em ~13s sem cobertura
+(issue #43: indexar não paga mais o embedding ONNX padrão do Chroma,
+que ninguém consulta). A suíte não faz chamada externa:
 o gateway é testado com cliente simulado e `requests.post` mockado
 (issue #41) e o modelo de embedding com
 `sentence_transformers` falso (issue #35) — nenhum download em teste.

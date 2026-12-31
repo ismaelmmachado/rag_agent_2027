@@ -34,8 +34,8 @@ contado como entregue.
 
 ### Números da rodada registrada
 
-- Suíte registrada em 2026-12-31: **258 passed, 1 skipped**, cobertura
-  96% de `app/`; `app/generation/gateway.py` em 100% (issue #41, gate
+- Suíte registrada em 2026-12-31: **263 passed, 1 skipped** em
+  ~13s sem cobertura (~33s com), cobertura 96% de `app/`; `app/generation/gateway.py` em 100% (issue #41, gate
   `--cov=app.generation.gateway --cov-fail-under=90`). Clone limpo seguindo este README responde `/query`
   autenticado (provado na Etapa 10R).
 - Retrieval por chunk (Etapa 6R): recall@4 **0,575**, precision@4

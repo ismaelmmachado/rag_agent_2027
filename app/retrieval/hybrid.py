@@ -254,8 +254,19 @@ class HybridRetriever:
             except Exception:
                 pass
 
-        # Idempotência: upsert sobrescreve IDs existentes em vez de duplicar
-        self.collection.upsert(ids=ids, documents=docs, metadatas=metadatas)
+        # Idempotência: upsert sobrescreve IDs existentes em vez de duplicar.
+        # Embeddings explícitos zerados (issue #43): a coleção Chroma é só
+        # persistência de documentos/metadados — a busca é BM25 + denso em
+        # memória e ninguém consulta o vetor da coleção (guarda em
+        # tests/test_issue43_suite_rapida.py). Sem embeddings explícitos, o
+        # Chroma roda o modelo ONNX padrão a cada upsert (~5s para 65
+        # chunks, com download implícito na primeira vez) para gravar um
+        # vetor descartado. A dimensão 384 é a do modelo padrão, para
+        # coleções persistidas antes desta mudança aceitarem o upsert.
+        self.collection.upsert(
+            ids=ids, documents=docs, metadatas=metadatas,
+            embeddings=[[0.0] * 384 for _ in ids],
+        )
 
         # Acumula estado em memória: mantém chunks de outros documentos
         # (Etapa 4R: corpus múltiplo sem perda)

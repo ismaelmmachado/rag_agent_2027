@@ -1,7 +1,8 @@
 # Checklist de Execução (Estado Atual)
 
-> Atualizado em 2026-12-31, pós-issue #41. Rodada de referência registrada:
-> suíte **258 passed, 1 skipped**, cobertura 96% de `app/` (gateway em
+> Atualizado em 2026-12-31, pós-issue #43. Rodada de referência registrada:
+> suíte **263 passed, 1 skipped** em ~13s sem cobertura (~33s com),
+> cobertura 96% de `app/` (gateway em
 > 100%); retrieval
 > por chunk recall@4 0,575 e precision@4 0,14375 (Etapa 6R, ambiente
 > declarado BM25 + gerador determinístico).

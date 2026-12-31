@@ -1,7 +1,7 @@
 # Pendências de Input Humano
 
-> Estado pós-issue #41 (2026-12-31): suíte registrada com **258 passed,
-> 1 skipped** e cobertura 96% (gateway em 100%). Nenhum item abaixo bloqueia a
+> Estado pós-issue #43 (2026-12-31): suíte registrada com **263 passed,
+> 1 skipped** em ~13s sem cobertura e cobertura 96% (gateway em 100%). Nenhum item abaixo bloqueia a
 > estabilização; todos bloqueiam alguma medição ou decisão posterior.
 > Nenhum número dependente deles foi simulado.
 
