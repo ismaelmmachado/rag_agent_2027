@@ -1,7 +1,8 @@
 # Checklist de Execução (Estado Atual)
 
-> Atualizado em 2026-12-31, pós-issue #35. Rodada de referência registrada:
-> suíte **216 passed, 1 skipped**, cobertura 94% de `app/`; retrieval
+> Atualizado em 2026-12-31, pós-issue #41. Rodada de referência registrada:
+> suíte **258 passed, 1 skipped**, cobertura 96% de `app/` (gateway em
+> 100%); retrieval
 > por chunk recall@4 0,575 e precision@4 0,14375 (Etapa 6R, ambiente
 > declarado BM25 + gerador determinístico).
 
@@ -56,6 +57,12 @@ Relatório de cada etapa em `docs/validation/`, com evidência reproduzível.
   (só cache local), `dense` com timeout `RAG_EMBED_TIMEOUT_S` e
   fallback BM25 declarado, `/health` declarando o modo; contrato em
   `tests/test_issue35_primeira_execucao.py`
+- [x] Issue #41 — Cobertura do gateway (etapa 5 da autoanálise):
+  `app/generation/gateway.py` de 71% para 100% com 42 testes de
+  comportamento (cliente real com `requests.post` mock, erro/vazio/
+  malformada do provedor, teto, allowlist, falha fechada, auditoria
+  sem conteúdo); contrato em `tests/test_issue41_gateway_cobertura.py`,
+  gate `--cov=app.generation.gateway --cov-fail-under=90`
 
 ## Infra e documentos
 
