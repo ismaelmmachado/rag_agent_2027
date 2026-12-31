@@ -11,3 +11,7 @@ def _ambiente_deterministico(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     monkeypatch.delenv("GATEWAY_ENABLED", raising=False)
+    # Issue #35: modo de retrieval do ambiente de quem roda não pode
+    # mudar a suíte nem disparar download de modelo em teste.
+    monkeypatch.delenv("RAG_RETRIEVAL_MODE", raising=False)
+    monkeypatch.delenv("RAG_EMBED_TIMEOUT_S", raising=False)

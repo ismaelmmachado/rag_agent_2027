@@ -1,12 +1,18 @@
 # Ref: docs/rag-agent-2027-plano-correcao.md / Etapa 4R
 # Ref: ARCHITECTURE.md / RF-02
 # Ref: EVALUATION_FINOPS.md
+# Ref: issue #35 — primeira execução sem travar no download do modelo
 import hashlib
+import logging
 import math
+import os
+import threading
 from typing import Optional
 
 import chromadb
 from rank_bm25 import BM25Okapi
+
+logger = logging.getLogger(__name__)
 
 # Fator de expansão de candidatos: busca 5x mais candidatos que k
 # antes de aplicar ACL, para evitar "fome de top-k" (Etapa 4)
@@ -14,6 +20,52 @@ CANDIDATE_EXPANSION = 5
 
 # Modelo de embeddings semânticos real (local, não-chamada externa à API)
 EMBED_MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"
+
+# Primeira execução previsível (issue #35): o modo vem de
+# RAG_RETRIEVAL_MODE e o padrão é seguro, sem download.
+#   bm25  — offline forçado: nunca importa nem baixa o modelo.
+#   auto  — padrão: denso só se o modelo já estiver no cache local
+#           (local_files_only=True); sem cache, BM25 declarado.
+#   dense — download permitido, com timeout declarado
+#           RAG_EMBED_TIMEOUT_S; estouro ou erro cai para BM25 com
+#           motivo nomeando a causa e a configuração offline.
+RETRIEVAL_MODES = ("bm25", "auto", "dense")
+DEFAULT_RETRIEVAL_MODE = "auto"
+DEFAULT_EMBED_TIMEOUT_S = 60.0
+
+
+def resolve_retrieval_mode(dense_enabled=None):
+    """Resolve (modo, detalhe) sem carregar modelo nenhum.
+
+    dense_enabled=False (avaliação, Etapa 6R) vence o ambiente e fixa
+    BM25; dense_enabled=True explícito pede denso com download
+    controlado; None lê RAG_RETRIEVAL_MODE (padrão auto). Valor
+    inválido cai para BM25 declarado, nunca para download surpresa.
+    """
+    if dense_enabled is False:
+        return "bm25", "BM25 fixado por dense_enabled=False (avaliação)"
+    if dense_enabled is True:
+        return "dense", "denso explícito (dense_enabled=True), download com timeout"
+    bruto = os.getenv("RAG_RETRIEVAL_MODE", "").strip().lower()
+    if not bruto:
+        return DEFAULT_RETRIEVAL_MODE, (
+            "padrão auto: denso só com modelo já no cache local, sem download")
+    if bruto in RETRIEVAL_MODES:
+        return bruto, f"RAG_RETRIEVAL_MODE={bruto}"
+    return "bm25", (
+        f"RAG_RETRIEVAL_MODE={bruto!r} inválido (válidos: bm25, auto, "
+        "dense); usando BM25 offline. Corrija a variável ou defina "
+        "RAG_RETRIEVAL_MODE=bm25")
+
+
+def resolve_embed_timeout_s():
+    """Timeout declarado do carregamento/download do modelo (só dense)."""
+    bruto = os.getenv("RAG_EMBED_TIMEOUT_S", "").strip()
+    try:
+        valor = float(bruto)
+    except ValueError:
+        return DEFAULT_EMBED_TIMEOUT_S
+    return valor if valor > 0 else DEFAULT_EMBED_TIMEOUT_S
 
 
 def _chunk_id(content: str, source: str, page_number) -> str:
@@ -34,11 +86,16 @@ def _cosine(a, b) -> float:
 
 class HybridRetriever:
     def __init__(self, weights=(0.6, 0.4), persist_dir="./chroma_db",
-                 dense_enabled=True):
+                 dense_enabled=None):
         # dense_enabled=False fixa o modo BM25 mesmo com sentence-transformers
         # instalado: a avaliação (Etapa 6R) declara o modo medido e o número
         # não pode depender de dependência opcional presente no ambiente.
-        self.dense_enabled = dense_enabled
+        # None (caminho do /query) lê RAG_RETRIEVAL_MODE, padrão auto
+        # seguro sem download (issue #35).
+        self.retrieval_mode, self._mode_detail = resolve_retrieval_mode(
+            dense_enabled)
+        self.dense_enabled = self.retrieval_mode != "bm25"
+        self.embed_timeout_s = resolve_embed_timeout_s()
         self.weights = weights  # (denso, esparso) — usados de fato na fusão
         self.client = chromadb.PersistentClient(path=persist_dir)
         try:
@@ -49,18 +106,64 @@ class HybridRetriever:
         # sentence-transformers é dependência OPCIONAL (puxa torch):
         # sem ela, dense_available=False e a fusão usa só BM25.
         self._embed_model = None
-        self.dense_available = dense_enabled
+        self.dense_available = self.dense_enabled
+        self._dense_detail = self._mode_detail
         # Embeddings densos em memória, alinhados com self.bm25_corpus
         self.dense_embeddings = []
         # Reconstrói BM25/ACL do estado persistido (Etapa 4R: reinício)
         self.rebuild_from_persisted()
 
+    def retrieval_status(self) -> dict:
+        """Ambiente de retrieval declarado (issue #35): modo configurado,
+        se o denso está de fato disponível, modelo, timeout e o motivo
+        em linguagem clara — sem carregar modelo nenhum."""
+        return {
+            "mode": self.retrieval_mode,
+            "dense_available": self.dense_available,
+            "embed_model": EMBED_MODEL_NAME,
+            "timeout_s": self.embed_timeout_s,
+            "detalhe": self._dense_detail,
+        }
+
     # ---------- embeddings semânticos (real) ----------
 
+    def _load_embed_model(self):
+        from sentence_transformers import SentenceTransformer
+        if self.retrieval_mode == "auto":
+            # Só cache local: sem cache falha rápido, nunca baixa.
+            return SentenceTransformer(
+                EMBED_MODEL_NAME, local_files_only=True)
+        return SentenceTransformer(EMBED_MODEL_NAME)
+
     def _ensure_embed_model(self):
-        if self._embed_model is None:
-            from sentence_transformers import SentenceTransformer
-            self._embed_model = SentenceTransformer(EMBED_MODEL_NAME)
+        if self._embed_model is not None:
+            return self._embed_model
+        if self.retrieval_mode != "dense":
+            self._embed_model = self._load_embed_model()
+            return self._embed_model
+        # dense: download permitido, mas a primeira pergunta nunca
+        # trava indefinidamente — carrega em thread daemon com o
+        # timeout declarado; estouro vira BM25 com motivo claro. A
+        # thread pode terminar o download em segundo plano, mas o
+        # resultado tardio é descartado nesta instância.
+        resultado = {}
+
+        def _carrega():
+            try:
+                resultado["model"] = self._load_embed_model()
+            except BaseException as exc:  # repassa ao chamador
+                resultado["error"] = exc
+
+        thread = threading.Thread(target=_carrega, daemon=True)
+        thread.start()
+        thread.join(self.embed_timeout_s)
+        if thread.is_alive():
+            raise TimeoutError(
+                f"timeout de {self.embed_timeout_s:g}s carregando/baixando "
+                f"o modelo {EMBED_MODEL_NAME}")
+        if "error" in resultado:
+            raise resultado["error"]
+        self._embed_model = resultado["model"]
         return self._embed_model
 
     def _embed_texts(self, texts) -> list:
@@ -68,11 +171,27 @@ class HybridRetriever:
             return []
         try:
             model = self._ensure_embed_model()
-        except ImportError:
-            # Dependência opcional ausente: declara e segue só com BM25,
-            # em vez de quebrar indexação/reinício (ressalva da 4R).
+        except Exception as exc:
+            # Sem dependência opcional, sem cache, sem rede ou timeout:
+            # declara a causa e segue só com BM25, em vez de travar ou
+            # quebrar indexação/reinício (issue #35).
             self.dense_available = False
+            if self.retrieval_mode == "auto" and not isinstance(
+                    exc, ImportError):
+                causa = (f"modelo {EMBED_MODEL_NAME} fora do cache local "
+                         f"({type(exc).__name__}: {exc}); modo auto não baixa")
+            else:
+                causa = f"{type(exc).__name__}: {exc}"
+            self._dense_detail = (
+                f"denso indisponível — {causa}. Respondendo só com BM25. "
+                "Para rodar offline de propósito, defina "
+                "RAG_RETRIEVAL_MODE=bm25; para permitir o download com "
+                "timeout, RAG_RETRIEVAL_MODE=dense.")
+            logger.warning("retrieval denso indisponível: %s",
+                           self._dense_detail)
             return []
+        self._dense_detail = (
+            f"denso ativo ({self._mode_detail}; modelo {EMBED_MODEL_NAME})")
         emb = model.encode(list(texts), convert_to_numpy=True, normalize_embeddings=True)
         return emb.tolist()
 
