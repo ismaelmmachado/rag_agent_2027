@@ -1,0 +1,20 @@
+# EXEMPLO — não é carregado automaticamente e não deve ser renomeado
+# para docker-compose.override.yml (esse nome o Compose carrega sozinho).
+#
+# O padrão do projeto é fechado: docker-compose.yml publica só em
+# 127.0.0.1. Este arquivo existe para quem decidir, explicitamente,
+# expor o serviço na rede. Antes de usar:
+#   1. Troque os tokens de exemplo do .env por valores fortes seus.
+#   2. Confirme firewall/rede: qualquer máquina que alcance a porta
+#      8000 passa a falar com a API (a autenticação segue exigindo
+#      APP_TOKENS, mas a superfície deixa de ser só local).
+#   3. Copie para docker-compose.public.yml e suba com os dois arquivos:
+#        cp docker-compose.public.example.yml docker-compose.public.yml
+#        docker compose -f docker-compose.yml -f docker-compose.public.yml up --build
+#      Para voltar ao padrão fechado, suba sem o segundo -f.
+# Requer Docker Compose v2.24+ (tag !override, que substitui a lista
+# de portas em vez de somar um segundo mapeamento).
+services:
+  api:
+    ports: !override
+      - "0.0.0.0:8000:8000"
