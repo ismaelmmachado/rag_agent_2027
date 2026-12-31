@@ -89,6 +89,28 @@ curl -o /dev/null -w '%{http_code}\n' -X POST localhost:8000/query \
 
 Documentação interativa da API: `http://localhost:8000/docs`.
 
+### Alternativa: Docker (fechado por padrão)
+
+```bash
+cp .env.example .env   # ajuste APP_TOKENS
+docker compose up --build
+```
+
+O `docker-compose.yml` publica a porta só em `127.0.0.1:8000:8000`:
+a API responde em `http://localhost:8000` na própria máquina e não é
+alcançável de outra máquina da rede. Esse é o padrão de propósito —
+clone limpo sobe fechado.
+
+Expor na rede é decisão explícita, nunca o padrão: copie
+`docker-compose.public.example.yml` para `docker-compose.public.yml`
+e suba com os dois arquivos
+(`docker compose -f docker-compose.yml -f docker-compose.public.yml up --build`,
+requer Docker Compose v2.24+). Antes disso, troque os tokens de
+exemplo do `.env` por valores fortes e confira o firewall: quem
+alcançar a porta 8000 fala com a API. Para voltar ao padrão fechado,
+suba sem o segundo `-f`. Não renomeie o exemplo para
+`docker-compose.override.yml`: esse nome o Compose carrega sozinho.
+
 ## 5. Página viewer × admin
 
 Com o servidor no ar, abra `http://localhost:8000/` no navegador. Digite
@@ -182,7 +204,7 @@ python -m pytest tests/ -q
 Use `python -m pytest`, não o binário `pytest` direto: sem a raiz do
 repositório no caminho, a coleta quebra com
 `ModuleNotFoundError: No module named 'app'`. Resultado registrado em
-2026-12-31: **196 passed, 1 skipped**. A suíte não faz chamada externa:
+2026-12-31: **204 passed, 1 skipped**. A suíte não faz chamada externa:
 o gateway é testado com cliente simulado.
 
 Conferência de que o README reflete o código:

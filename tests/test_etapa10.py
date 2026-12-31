@@ -45,7 +45,9 @@ class TestEnvExample:
 class TestCompose:
     def test_compose_injeta_variaveis_do_codigo(self):
         compose = _read("docker-compose.yml")
-        for var in ("APP_TOKENS", "LLM_MODEL", "OPENROUTER_API_KEY", "OPENAI_API_KEY"):
+        for var in ("APP_TOKENS", "LLM_MODEL", "GATEWAY_ENABLED",
+                    "GROQ_API_KEY", "GATEWAY_MODEL",
+                    "GATEWAY_DAILY_TOKEN_LIMIT"):
             assert var in compose, f"docker-compose.yml não injeta {var}"
 
 

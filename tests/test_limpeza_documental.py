@@ -6,7 +6,6 @@ Falha na base c4485f0 pelos motivos certos: 7 .md falsos na raiz,
 plano de correcao duplicado, reports/evals.json placeholder e
 check_readme.py cobrindo so o README.
 """
-import hashlib
 import re
 import shutil
 import subprocess
@@ -24,12 +23,6 @@ ARQUIVADOS = [
     "DEPLOYMENT_CHURCH.md",
     "ORCHESTRATION_PI_DEV.md",
 ]
-
-# docker-compose.yml e a etapa seguinte: byte a byte igual ao da base.
-COMPOSE_SHA256_BASE = (
-    "7a18d656f0aeaf3c5d1d7ee48c7922e6c0548585ab346800c674139d1114864b"
-)
-
 
 def _root_mds():
     return sorted(ROOT.glob("*.md"))
@@ -174,10 +167,7 @@ class TestCheckEstendido:
             "check quebrou relatorio historico: "
             + resultado.stdout + resultado.stderr)
 
-
-class TestForaDeEscopo:
-    def test_docker_compose_intocado(self):
-        digest = hashlib.sha256(
-            (ROOT / "docker-compose.yml").read_bytes()).hexdigest()
-        assert digest == COMPOSE_SHA256_BASE, (
-            "docker-compose.yml mudou; e a etapa seguinte")
+# O hash do docker-compose.yml fixado aqui na issue #36 ("etapa
+# seguinte") foi substituido na issue #38 pelo contrato
+# tests/test_compose_seguro.py: bind 127.0.0.1 e ausencia das chaves
+# mortas, assercoes mais fortes que igualdade de bytes com a base.
