@@ -1,7 +1,7 @@
 # Pendências de Input Humano
 
-> Estado pós-issue #12 (2026-12-28): suíte registrada com **170 passed,
-> 1 skipped** e cobertura 91%. Nenhum item abaixo bloqueia a
+> Estado pós-issue #36 (2026-12-31): suíte registrada com **196 passed,
+> 1 skipped** e cobertura 92%. Nenhum item abaixo bloqueia a
 > estabilização; todos bloqueiam alguma medição ou decisão posterior.
 > Nenhum número dependente deles foi simulado.
 
@@ -9,10 +9,9 @@
 
 | # | Item | O que desbloqueia | Estado |
 |---|---|---|---|
-| 1 | **Modelo LLM com créditos** | Faithfulness/RAGAS completo em amostra maior | Groq gratuito conectado para classe pública; medição inicial feita (ambíguos 5/5, faithfulness 7/10 amostra) |
+| 1 | **Modelo LLM com créditos** | RAGAS completo (answer relevancy, context precision/recall) | Groq gratuito conectado para classe pública; faithfulness medida nos 40 avaliáveis (23/26 = 0,885, issue #6) |
 | 2 | **Corpus maior** | Métricas generalizáveis e melhoria de retrieval com meta | Corpus atual: Estatuto da IPI do Brasil + documentos sintéticos de teste; golden set de 55 itens |
 | 3 | **Rodada real de métricas em produção** | Custo, latência e orçamento observados em operação | `/metrics` agrega a rodada real e custo por classe; falta operação em produção |
-| 4 | **ZDR e limites da conta Groq** | Garantia contratual completa do tier gratuito | Gateway implementado e medido; falta Isma confirmar Zero Data Retention e limites diários no console |
 
 ## Já resolvido, não cobrar de novo
 
@@ -24,6 +23,8 @@
   corpus rotulado fora do golden set.
 - Clone limpo, `.env.example` com `APP_TOKENS` e CI verde provados na
   Etapa 10R.
+- Gateway LLM (issue #12) mergeado; ZDR e limites da conta Groq
+  confirmados por Isma em 2026-12-28 (relatório da issue #6).
 
 ## Referência
 

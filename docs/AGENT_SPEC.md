@@ -39,4 +39,4 @@ O executor é um script Python determinístico.
 O estado da conversa (`chat_history`) DEVE ser passado no prompt do planejador, limitado aos últimos 5 turnos (token budget).
 
 
-Proibido o uso de `create_react_agent` e loops ReAct (ver Regra R6 do ORCHESTRATION_PI_DEV.md).
+Proibido o uso de `create_react_agent` e loops ReAct (ver Regra R6 do documento arquivado em docs/archive/ORCHESTRATION_PI_DEV.md).

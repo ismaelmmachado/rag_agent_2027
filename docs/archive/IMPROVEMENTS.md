@@ -1,3 +1,5 @@
+> **ARQUIVADO em 2026-12-31 (issue #36).** Documento histórico, não descreve o estado atual: afirmava piloto com stubs, 23/23 testes e pendências já entregues. Estado vigente: README.md, CHECKLIST.md e MANUAL.md.
+
 # Melhorias Propostas — Ampliação da Solução
 
 > Documento que registra as 3 melhorias para ampliar o projeto `rag_agent_2027`.
