@@ -1,3 +1,5 @@
+> **ARQUIVADO em 2026-12-31 (issue #36).** Documento histórico, não descreve o estado atual: relatório de 2025-09-25 com status FAIL já superado. Estado vigente: README.md, CHECKLIST.md e MANUAL.md.
+
 # PREFLIGHT_REPORT.md
 
 ## Data: 2025-09-25T16:35:00Z

@@ -1,3 +1,5 @@
+> **ARQUIVADO em 2026-12-31 (issue #36).** Documento histórico, não descreve o estado atual: alinhamento da fase 0, anterior ao código atual. Estado vigente: README.md, CHECKLIST.md e MANUAL.md.
+
 # PHASE_0_ALIGNMENT.md
 
 ## 1. Resumo do Objetivo do Produto

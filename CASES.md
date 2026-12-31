@@ -1,68 +1,80 @@
 # Casos de Aplicação Prática
 
-> Exemplos de aplicação do projeto `rag_agent_2027` em cenários reais.
+> Cenários hipotéticos de uso do protótipo `rag_agent_2027`. Descrevem o
+> pipeline que o código realmente executa hoje; não são implantações reais
+> nem promessa de qualidade de busca (recall@4 medido: 0,575 — ver
+> `README.md`).
+
+Pipeline real do `POST /query`: identidade por token (padrão negar) →
+sanitização → orçamento acumulado no servidor → cache por pergunta e
+papéis → retrieval BM25 com ACL antes do top-k → geração com citação
+rastreável ou recusa explícita → log de auditoria e métricas da rodada.
+Aprovação humana de ações (HITL) existe só no planner/executor isolado,
+fora do caminho do `/query`; nenhum caso abaixo conta com ela.
 
 ---
 
-## Caso 1: Consulta jurídica corporativa (já detalhado em `README.md`)
+## Caso 1: Consulta a documento normativo
 
-**Entrada:** `POST /query {"question": "Qual o prazo de contestação de um contrato com cláusula de foro?"}`
+**Entrada:** `POST /query {"question": "Qual o papel do conselho?", "user_token": "..."}`
 
-**Pipeline:** security → cache → plan-and-execute → retrieval híbrido + ACL → reranker → LLM → observability/finops.
-
-**Resultado:** resposta fundamentada nos contratos, com trace completo. ACL restringe acessos por papel.
-
----
-
-## Caso 2: Finanças corporativas (detecção de fraudes)
-
-**Entrada:** `"Quais vendas acima de R$ 10.000 tiveram desconto anormal?"`
-
-**Pipeline:**  
-- Perfil do usuário (role: analista de fraudes) → ACL restringe a dados de faturamento  
-- Retrieval híbrido (transações + produtos) com reranking  
-- Resposta com transações suspeitas + trace de custo  
-- Se o sistema detectar uma ação de risco (ex.: "revertar venda"), a query para com `PENDING_HITL` — aprovação humana.
+**Comportamento:** o retrieval só enxerga chunks cujo `allowed_roles`
+inclui o papel do token; a resposta cita os trechos usados ou recusa
+explicitamente quando o contexto não sustenta resposta. É o caso medido
+no golden set sobre o Estatuto da IPI do Brasil.
 
 ---
 
-## Caso 3: Recursos Humanos (triagem de candidaturas)
+## Caso 2: Documentos internos com papéis distintos
 
-**Entrada:** `"Qual o prazo para resposta a uma oferta?"`
+**Cenário:** atas e relatórios marcados `allowed_roles: ["admin"]` ao lado
+de documentos públicos `allowed_roles: ["viewer", "admin"]`.
 
-**Pipeline:**  
-- ACL: candidatos só veem vagas que permitem (role: candidato)  
-- Pergunta comum → cache hit (resposta estável, custo zero)  
-- Pergunta sobre benefícios → HITL se a resposta for jurídica.
-
----
-
-## Caso 4: Documentação técnica (onboarding de novo funcionário)
-
-**Entrada:** `"Como funcionam os acessos de dados sensíveis?"`
-
-**Pipeline:**  
-- Busca na wiki interna (PDFs)  
-- Enriquecimento com 4 contextos (temporal, operacional, político)  
-- Resposta grounded, com custo controlado por sessão  
-- Se a pergunta exigir decisão de RH → HITL.
+**Comportamento:** token `viewer` nunca recebe chunk admin — a ACL filtra
+antes do top-k, e o golden set mede 0 vazamentos nos itens gs51–gs55.
+Documento sem papéis declarados na ingestão vai para quarentena, não
+para a busca.
 
 ---
 
-## Caso 5: Viagens da empresa (política de viagem)
+## Caso 3: Classe de sensibilidade e rota de geração
 
-**Entrada:** `"Posso viajar para o exterior?"`
+**Cenário:** documento classificado `sensivel` ao lado de documento
+`publica`.
 
-**Pipeline:**  
-- Políticas internas indexadas (PDFs)  
-- ACL por papel (quem pode viagens; quanto gastaria)  
-- Se envolver custo acima do orçamento da sessão → abort → `CostLimitExceeded` (FinOps)  
-- Se envolver ação de risco (ex.: "cancelar voo") → HITL.
+**Comportamento:** classe de sensibilidade é distinta da permissão de
+leitura. Só conteúdo `publica` pode ir ao gateway LLM externo (allowlist
+por classe, falha fechada); `interna` e `sensivel` ficam no fallback
+determinístico local. A rota e o provedor de cada resposta ficam na
+auditoria (`GET /audit/{request_id}`).
+
+---
+
+## Caso 4: Pergunta fora do corpus
+
+**Entrada:** pergunta sem relação com os documentos indexados.
+
+**Comportamento:** recusa explícita em vez de resposta inventada. No
+golden set, fora de escopo recusa 5/5; perguntas ambíguas recusam só
+1/5 com o gerador determinístico — limite declarado, não resolvido.
+
+---
+
+## Caso 5: Auditoria de uma resposta
+
+**Entrada:** `GET /audit/{request_id}` com token no header
+`X-User-Token`.
+
+**Comportamento:** devolve chunks usados, papel, classe, rota/provedor,
+tokens, custo e decisão da requisição, sem conteúdo bruto e com
+fronteira de papel (viewer não lê auditoria de admin). O registro é em
+memória: reiniciar o serviço apaga a trilha.
 
 ---
 
 ## Ver também
 
-- `README.md` — visão geral do projeto, arquitetura, endpoints, testes
-- `PENDING_INPUTS.md` — pendências de input
-- `IMPROVEMENTS.md` — melhorias planejadas
+- `README.md` — estado real, números medidos e limites honestos
+- `MANUAL.md` — instalar, configurar, perguntar, auditar e medir
+- `PENDING_INPUTS.md` — inputs humanos pendentes
+- `docs/archive/` — documentos históricos arquivados, fora do estado atual

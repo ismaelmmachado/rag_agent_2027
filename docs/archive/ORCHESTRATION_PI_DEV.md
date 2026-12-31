@@ -1,3 +1,5 @@
+> **ARQUIVADO em 2026-12-31 (issue #36).** Documento histórico, não descreve o estado atual: modelo de orquestração de outro agente, superado pelo protocolo do AGENTS.md. Estado vigente: README.md, CHECKLIST.md e MANUAL.md.
+
 # `ORCHESTRATION_PI_DEV.md` — Documento de Orquestração para o Agente `pi.dev`
 
 > **Destinatário:** Agente de codificação `pi.dev`

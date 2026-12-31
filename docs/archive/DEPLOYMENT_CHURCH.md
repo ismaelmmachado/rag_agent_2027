@@ -1,3 +1,5 @@
+> **ARQUIVADO em 2026-12-31 (issue #36).** Documento histórico, não descreve o estado atual: mandava chave OpenAI, caminho removido na issue #12; o guia vigente é o MANUAL.md. Estado vigente: README.md, CHECKLIST.md e MANUAL.md.
+
 # Deployment para Comunidade (Igreja Presbiteriana Independente)
 
 > Guia prático de instalação do projeto `rag_agent_2027` para apoiar uma comunidade religiosa.
