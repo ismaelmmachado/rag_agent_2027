@@ -1,6 +1,6 @@
 # Pendências de Input Humano
 
-> Estado pós-issue #36 (2026-12-31): suíte registrada com **196 passed,
+> Estado pós-issue #38 (2026-12-31): suíte registrada com **204 passed,
 > 1 skipped** e cobertura 92%. Nenhum item abaixo bloqueia a
 > estabilização; todos bloqueiam alguma medição ou decisão posterior.
 > Nenhum número dependente deles foi simulado.
@@ -23,6 +23,8 @@
   corpus rotulado fora do golden set.
 - Clone limpo, `.env.example` com `APP_TOKENS` e CI verde provados na
   Etapa 10R.
+- Compose fechado por padrão (bind `127.0.0.1`, issue #38); exposição
+  pública só por override explícito, decisão de quem opera.
 - Gateway LLM (issue #12) mergeado; ZDR e limites da conta Groq
   confirmados por Isma em 2026-12-28 (relatório da issue #6).
 

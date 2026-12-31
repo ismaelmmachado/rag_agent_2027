@@ -34,7 +34,7 @@ contado como entregue.
 
 ### Números da rodada registrada
 
-- Suíte registrada em 2026-12-31: **196 passed, 1 skipped**, cobertura
+- Suíte registrada em 2026-12-31: **204 passed, 1 skipped**, cobertura
   92% de `app/`. Clone limpo seguindo este README responde `/query`
   autenticado (provado na Etapa 10R).
 - Retrieval por chunk (Etapa 6R): recall@4 **0,575**, precision@4
@@ -98,7 +98,10 @@ curl -X POST localhost:8000/query -H 'Content-Type: application/json' \
 ```
 
 Com Docker: `cp .env.example .env`, ajuste `APP_TOKENS` e rode
-`docker compose up --build` — o Compose injeta as variáveis do `.env`.
+`docker compose up --build` — o Compose injeta as variáveis do `.env`
+e publica a porta só em `127.0.0.1:8000:8000` (fechado por padrão,
+issue #38). Exposição pública só por override explícito documentado
+em `docker-compose.public.example.yml` e no `MANUAL.md`.
 
 Laboratório de injection (issue #24): `python -m tests.injection_lab`
 roda 6 cenários controlados de ataque indireto/direto no caminho real

@@ -30,7 +30,7 @@ class TestReadmeVerdadeiro:
     def test_readme_com_numeros_e_limites_atuais(self):
         readme = _read("README.md")
         for trecho in ("0,575", "0,14375", "5/5", "1/5", "protótipo educacional",
-                       "issue #12", "196 passed"):
+                       "issue #12", "204 passed"):
             assert trecho in readme, f"README sem número/limite atual: {trecho}"
 
     def test_readme_declara_limite_do_check_readme(self):

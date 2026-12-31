@@ -1,7 +1,7 @@
 # Checklist de Execução (Estado Atual)
 
-> Atualizado em 2026-12-31, pós-issue #36. Rodada de referência registrada:
-> suíte **196 passed, 1 skipped**, cobertura 92% de `app/`; retrieval
+> Atualizado em 2026-12-31, pós-issue #38. Rodada de referência registrada:
+> suíte **204 passed, 1 skipped**, cobertura 92% de `app/`; retrieval
 > por chunk recall@4 0,575 e precision@4 0,14375 (Etapa 6R, ambiente
 > declarado BM25 + gerador determinístico).
 
@@ -47,6 +47,10 @@ Relatório de cada etapa em `docs/validation/`, com evidência reproduzível.
   `docs/archive/`, `CASES.md`/`GLOSSARY.md` corrigidos, plano de
   correção em fonte única, `reports/evals.json` placeholder apagado e
   `check_readme.py` cobrindo os `.md` da raiz
+- [x] Issue #38 — Compose seguro por padrão: bind `127.0.0.1:8000:8000`,
+  exposição pública só por override explícito de exemplo (não
+  ativado), chaves de provedor removido fora do Compose, contrato em
+  `tests/test_compose_seguro.py`
 
 ## Infra e documentos
 
