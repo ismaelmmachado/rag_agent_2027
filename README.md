@@ -17,7 +17,7 @@ O planner/executor determinístico existe como componente isolado e testado;
 **não** está no caminho do `/query`. Componente fora do caminho real não é
 contado como entregue.
 
-## Estado real do código (2026-12-31, pós-primeira execução offline da issue #35)
+## Estado real do código (2026-12-31, pós-cobertura do gateway da issue #41)
 
 | Componente | Estado comprovado |
 |---|---|
@@ -27,15 +27,16 @@ contado como entregue.
 | Ingestão | PDF via pypdf, chunking estrutural, `allowed_roles` explícito obrigatório (sem papéis → quarentena), classe de sensibilidade declarada ou mais restritiva por padrão; nada nasce verificado |
 | Retrieval | BM25 + denso opcional (`sentence-transformers`, dependência opcional comentada no `requirements.txt`), modo explícito por `RAG_RETRIEVAL_MODE=bm25\|auto\|dense` (issue #35): padrão `auto` seguro usa o denso só com o modelo já no cache local, sem baixar nada na primeira execução; `bm25` força offline sem importar modelo; `dense` permite o download com timeout declarado `RAG_EMBED_TIMEOUT_S` (padrão 60s) e cai para BM25 com motivo declarado se estourar ou falhar; reinício reconstrói estado; corpus múltiplo; ACL antes do top-k |
 | Cache | Chave exata por pergunta + papéis, usado pela API; não é cache semântico e não tem TTL |
-| Geração | Fallback determinístico local com grounding e citações; gateway LLM opcional com allowlist por classe (issue #12), faithfulness medida em amostra |
+| Geração | Fallback determinístico local com grounding e citações; gateway LLM opcional com allowlist por classe (issue #12), caminhos de decisão cobertos por testes de comportamento com cliente mock (issue #41), faithfulness medida em amostra |
 | FinOps | Orçamento acumulado no servidor por usuário, header do cliente ignorado, 429 antes da geração; custo dos tokens reais; log com classe/rota/provedor; `/metrics` com `cost_by_data_class` (Etapa 8R) |
 | Reranker | Removido na Etapa 9R após medição com/sem: ganho de +1 item em 20 no teste, latência ~16x e sem fonte de rótulos fora do golden set |
 | Avaliação | Golden set real de 55 itens; comando único reproduzível com ambiente declarado (BM25, gerador determinístico) |
 
 ### Números da rodada registrada
 
-- Suíte registrada em 2026-12-31: **216 passed, 1 skipped**, cobertura
-  94% de `app/`. Clone limpo seguindo este README responde `/query`
+- Suíte registrada em 2026-12-31: **258 passed, 1 skipped**, cobertura
+  96% de `app/`; `app/generation/gateway.py` em 100% (issue #41, gate
+  `--cov=app.generation.gateway --cov-fail-under=90`). Clone limpo seguindo este README responde `/query`
   autenticado (provado na Etapa 10R).
 - Retrieval por chunk (Etapa 6R): recall@4 **0,575**, precision@4
   **0,14375**, 40 itens avaliáveis, 17 sem hit. O recall histórico de 0,95

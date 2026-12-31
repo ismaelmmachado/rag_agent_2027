@@ -1,7 +1,7 @@
 # Pendências de Input Humano
 
-> Estado pós-issue #35 (2026-12-31): suíte registrada com **216 passed,
-> 1 skipped** e cobertura 94%. Nenhum item abaixo bloqueia a
+> Estado pós-issue #41 (2026-12-31): suíte registrada com **258 passed,
+> 1 skipped** e cobertura 96% (gateway em 100%). Nenhum item abaixo bloqueia a
 > estabilização; todos bloqueiam alguma medição ou decisão posterior.
 > Nenhum número dependente deles foi simulado.
 
@@ -28,6 +28,9 @@
 - Primeira execução sem travar no download do modelo (issue #35):
   padrão `auto` sem download, offline forçado ou download com timeout
   por configuração; nada pendente de input humano.
+- Cobertura do gateway (issue #41): caminhos de decisão de
+  `app/generation/gateway.py` provados com cliente mock, módulo em
+  100%; nada pendente de input humano.
 - Gateway LLM (issue #12) mergeado; ZDR e limites da conta Groq
   confirmados por Isma em 2026-12-28 (relatório da issue #6).
 
