@@ -17,7 +17,7 @@ O planner/executor determinístico existe como componente isolado e testado;
 **não** está no caminho do `/query`. Componente fora do caminho real não é
 contado como entregue.
 
-## Estado real do código (2026-12-31, pós-limpeza documental da issue #36)
+## Estado real do código (2026-12-31, pós-primeira execução offline da issue #35)
 
 | Componente | Estado comprovado |
 |---|---|
@@ -25,7 +25,7 @@ contado como entregue.
 | Identidade | Token ausente/inválido retorna 401; papel vem só de token válido em `APP_TOKENS` |
 | Sanitização/injection | Blacklist como camada auxiliar, prompt estruturado, escape de delimitadores e injection indireta testada ponta a ponta (Etapa 7R) |
 | Ingestão | PDF via pypdf, chunking estrutural, `allowed_roles` explícito obrigatório (sem papéis → quarentena), classe de sensibilidade declarada ou mais restritiva por padrão; nada nasce verificado |
-| Retrieval | BM25 + denso opcional (`sentence-transformers`, dependência opcional comentada no `requirements.txt`; sem ela, só BM25 e `dense_available=False`); reinício reconstrói estado; corpus múltiplo; ACL antes do top-k |
+| Retrieval | BM25 + denso opcional (`sentence-transformers`, dependência opcional comentada no `requirements.txt`), modo explícito por `RAG_RETRIEVAL_MODE=bm25\|auto\|dense` (issue #35): padrão `auto` seguro usa o denso só com o modelo já no cache local, sem baixar nada na primeira execução; `bm25` força offline sem importar modelo; `dense` permite o download com timeout declarado `RAG_EMBED_TIMEOUT_S` (padrão 60s) e cai para BM25 com motivo declarado se estourar ou falhar; reinício reconstrói estado; corpus múltiplo; ACL antes do top-k |
 | Cache | Chave exata por pergunta + papéis, usado pela API; não é cache semântico e não tem TTL |
 | Geração | Fallback determinístico local com grounding e citações; gateway LLM opcional com allowlist por classe (issue #12), faithfulness medida em amostra |
 | FinOps | Orçamento acumulado no servidor por usuário, header do cliente ignorado, 429 antes da geração; custo dos tokens reais; log com classe/rota/provedor; `/metrics` com `cost_by_data_class` (Etapa 8R) |
@@ -34,8 +34,8 @@ contado como entregue.
 
 ### Números da rodada registrada
 
-- Suíte registrada em 2026-12-31: **204 passed, 1 skipped**, cobertura
-  92% de `app/`. Clone limpo seguindo este README responde `/query`
+- Suíte registrada em 2026-12-31: **216 passed, 1 skipped**, cobertura
+  94% de `app/`. Clone limpo seguindo este README responde `/query`
   autenticado (provado na Etapa 10R).
 - Retrieval por chunk (Etapa 6R): recall@4 **0,575**, precision@4
   **0,14375**, 40 itens avaliáveis, 17 sem hit. O recall histórico de 0,95
@@ -63,7 +63,7 @@ Melhoria de retrieval é trabalho posterior, com meta numérica.
 | Método | Rota | Estado |
 |---|---|---|
 | POST | `/query` | Pipeline real com citação rastreável ou recusa explícita |
-| GET | `/health` | Funcional |
+| GET | `/health` | Funcional; declara o modo de retrieval configurado (`bm25`/`auto`/`dense`), timeout e, se o serviço já inicializou, se o denso está disponível e o motivo (issue #35), sem carregar modelo |
 | GET | `/metrics` | Requisições, latência, custo total e custo por classe de dado da rodada |
 | GET | `/audit/{request_id}` | Auditoria por resposta (issue #22): chunks, papel, classe, rota/provedor, tokens, custo e decisão da requisição; token no header `X-User-Token`, fronteira de papel (viewer não lê auditoria admin), sem conteúdo bruto; registro em memória, sem persistência externa |
 | GET | `/` | Frontend mínimo viewer/admin (issue #23): mesma pergunta nos dois papéis lado a lado sobre a API real, tokens digitados pelo usuário (nenhum token embutido na página), citações e auditoria da resposta exibidas por painel |
@@ -84,6 +84,12 @@ cp .env.example .env
 # Chaves de LLM são opcionais: sem chave, a geração usa o fallback
 # determinístico local. Carregue as variáveis no shell:
 set -a; source .env; set +a
+
+# Primeira execução (issue #35): RAG_RETRIEVAL_MODE=auto (padrão) nunca
+# baixa o modelo de embedding — sem cache local, a primeira pergunta
+# responde só com BM25 e o motivo fica declarado em GET /health.
+# RAG_RETRIEVAL_MODE=bm25 força offline; =dense permite o download com
+# timeout RAG_EMBED_TIMEOUT_S (padrão 60s) e fallback BM25 declarado.
 
 # Testes com cobertura (python -m pytest: o binário pytest direto
 # quebra a coleta com ModuleNotFoundError: No module named 'app')

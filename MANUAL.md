@@ -56,6 +56,21 @@ As demais variáveis do `.env.example` são do gateway LLM (passo 8) e
 podem ficar como estão por enquanto: com `GATEWAY_ENABLED=false`, a
 geração é 100% local e determinística.
 
+Modo de busca na primeira execução (issue #35), em
+`RAG_RETRIEVAL_MODE`:
+
+| Valor | Comportamento |
+|---|---|
+| `auto` (padrão seguro) | Usa o sinal denso só se o modelo de embedding já estiver no cache local da máquina. Nunca baixa nada: sem cache, a primeira pergunta responde só com BM25 e o motivo fica declarado em `GET /health`. |
+| `bm25` | Offline forçado: nunca importa nem baixa o modelo; busca só BM25. É a linha de base oficial das medições. |
+| `dense` | Permite baixar o modelo na primeira execução, com timeout declarado em `RAG_EMBED_TIMEOUT_S` (padrão 60 segundos). Se o download estourar o timeout ou falhar (sem rede, por exemplo), a pergunta responde só com BM25 e o motivo — causa e configuração offline — fica declarado em `GET /health`; nunca trava indefinidamente. |
+
+Valor inválido em `RAG_RETRIEVAL_MODE` cai para `bm25` com o motivo
+declarado, nunca para download surpresa. Com cache presente (em
+`auto`) ou download concluído (em `dense`), o comportamento denso é
+o mesmo de antes. A avaliação de retrieval continua fixando BM25 no
+código (`dense_enabled=False`), independente do ambiente.
+
 ## 4. Subir o servidor e primeira pergunta
 
 ```bash
@@ -66,7 +81,10 @@ Em outro terminal:
 
 ```bash
 curl localhost:8000/health
-# {"status":"ok"}
+# {"status":"ok","retrieval":{"mode":"auto","timeout_s":60.0,...}}
+# O campo retrieval declara o modo configurado sem carregar modelo;
+# depois da primeira pergunta, declara também se o denso está ativo
+# ou o motivo de estar só em BM25 (issue #35).
 
 curl -X POST localhost:8000/query -H 'Content-Type: application/json' \
   -d '{"question": "De que se compõe o patrimônio da Igreja?", "user_token": "tok_viewer_exemplo"}'
@@ -204,8 +222,9 @@ python -m pytest tests/ -q
 Use `python -m pytest`, não o binário `pytest` direto: sem a raiz do
 repositório no caminho, a coleta quebra com
 `ModuleNotFoundError: No module named 'app'`. Resultado registrado em
-2026-12-31: **204 passed, 1 skipped**. A suíte não faz chamada externa:
-o gateway é testado com cliente simulado.
+2026-12-31: **216 passed, 1 skipped**. A suíte não faz chamada externa:
+o gateway é testado com cliente simulado e o modelo de embedding com
+`sentence_transformers` falso (issue #35) — nenhum download em teste.
 
 Conferência de que o README reflete o código:
 
@@ -286,6 +305,7 @@ RAGAS completo não rodado. Detalhes em
 | `/query` retorna 401 sempre | `APP_TOKENS` não carregado no shell do servidor, ou token digitado diferente do configurado. Recarregue com `set -a; source .env; set +a` e reinicie o servidor. |
 | Erro de coleta `No module named 'app'` | Você chamou `pytest` direto. Use `python -m pytest tests/ -q` a partir da raiz do repositório. |
 | Primeira pergunta demora ou falha com erro de rede do `tiktoken` | Na primeira execução ele baixa o arquivo de encoding. Sem internet nesse momento, a pergunta falha; com internet, baixa uma vez e fica em cache. |
+| Primeira pergunta só usa BM25, sem sinal denso | É o padrão seguro `RAG_RETRIEVAL_MODE=auto` sem o modelo no cache local: nada é baixado. Confira o motivo em `GET /health`. Para baixar com timeout, defina `RAG_RETRIEVAL_MODE=dense` (e `RAG_EMBED_TIMEOUT_S` se quiser outro limite); para offline permanente, `RAG_RETRIEVAL_MODE=bm25`. |
 | Resposta sempre é o trecho cru, nunca texto do modelo | Gateway desligado ou rota negada. Confira `GATEWAY_ENABLED=true`, a chave, o modelo na allowlist e a `route` na auditoria. Pergunta que usa documento interno/sensível fica local por política, não por erro. |
 | HTTP 429 | Orçamento da sessão ou teto diário de tokens do gateway atingido. A auditoria da requisição mostra a decisão; o teto do gateway é `GATEWAY_DAILY_TOKEN_LIMIT`. |
 | Auditoria retorna 404 | `request_id` errado, ou o servidor reiniciou (registro é em memória). |
