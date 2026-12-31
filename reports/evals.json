@@ -1,6 +1,0 @@
-{
-  "total_items": 50,
-  "chunks_disponiveis": 1,
-  "status": "avaliacao-pendente-corpus",
-  "observacao": "corpus de 1 chunk inviabiliza m\u00e9tricas RAGAS reais; necessita corpus maior"
-}

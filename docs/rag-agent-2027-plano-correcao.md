@@ -1,253 +1,288 @@
-# Plano de correção — rag_agent_2027
+> **Documento histórico (issue #36, 2026-12-31).** Fonte única do plano
+> de correção: a cópia divergente que vivia em `docs/validation/` foi
+> apagada e o conteúdo mais novo (2026-12-26, que declarava substituir
+> o anterior) ficou aqui, no caminho referenciado pelos comentários
+> `Ref:` do código. As etapas abaixo já foram executadas; estado
+> vigente em `CHECKLIST.md` e relatórios em `docs/validation/`.
 
-Documento para o agente que desenvolve o projeto. Base: análise crítica do código
-real em 2026-12-25 (repositório https://github.com/ismaelmmachado/rag_agent_2027).
+# Plano de correção atualizado — rag_agent_2027
 
-## Diagnóstico resumido (não reabrir sem evidência)
+Documento para o agente que desenvolve o projeto. Base: reanálise do código real
+em 2026-12-26, HEAD `f5a7e27`. Substitui a versão anterior.
 
-- `POST /query` devolve sempre `"resposta stub"` com estatísticas inventadas; não
-  chama planner, executor, retrieval, cache, reranker, FinOps nem LLM.
-- `resolve_identity` ignora o token: qualquer token, inclusive vazio, vira `admin`.
-- Golden set tem 50 itens, todos placeholders ("Pergunta fácil 1" / "resposta fácil 1").
-- Scripts de avaliação não importam RAGAS nem calculam métrica alguma.
-- Busca densa (Chroma) é consultada e descartada; só BM25 decide. Pesos 0.6/0.4 e
-  fusão prometidos não são usados.
-- Cache é exato por string (não semântico), sem TTL e não é usado pela API.
-- Sensibilidade do chunk é heurística por palavra-chave ("conselho"); todo chunk
-  nasce `is_verified=True` e freshness 1.0.
-- Documentos divergem do código e entre si (cobertura 85/86/92%, contagens de
-  testes e de chunks, FINAL_REPORT.md obsoleto). 27 arquivos `.pyc` versionados.
+## Diagnóstico atualizado (não reabrir sem evidência)
 
-## Regras de execução (valem para todas as etapas)
+- Etapa 2 concluída. Etapa 8 parcial (store e preços reais; orçamento ainda é
+  header do cliente, custo registrado é zero fixo). Etapa 10 parcial (CI e
+  `.dockerignore` reais; `numpy` não declarado, `.env.example` sem `APP_TOKENS`).
+  Etapa 9 apenas declarada: reranker continua no código, sem medição comparativa.
+  Etapas 3, 7R, 4R, 5R e 6R não iniciadas. Documentação em três estados
+  divergentes (README pré-Etapa 2, CHECKLIST e PENDING_INPUTS com contagens antigas).
+- `/query` continua devolvendo `"resposta stub"` com estatísticas inventadas no
+  log; geração, cache, retrieval e FinOps real fora da API. O fallback
+  determinístico de `generate_answer` já existe e foi corrigido — não há bloqueio
+  técnico para a fatia vertical.
+- Pendências de input humano registradas à parte (modelo LLM com créditos,
+  corpus maior, rodada real de métricas) — fora da ordem do agente; nenhuma delas
+  bloqueia as etapas abaixo.
 
-1. Uma etapa por vez, na ordem. Não pular etapa nem declarar etapa concluída sem
-   evidência: comando rodado + saída registrada em `docs/validation/`.
-2. Nenhuma métrica pode vir de stub, placeholder ou valor fixo. Se faltar chave,
-   dado ou dependência, o comando falha com erro claro — nunca inventa número.
-3. Teste que não pode falhar não conta: todo teste novo precisa de assert sobre
-   comportamento, e deve falhar no código anterior à correção.
-4. Documentação descreve só o que o código faz. Alegação sem evidência sai do texto.
-5. Ao fim de cada etapa: relatório curto com o que mudou, arquivos tocados, testes
-   rodados com saída real e o que continua pendente. Aguardar aprovação do Isma
-   antes da etapa seguinte.
+## Regras de execução
 
----
+1. Uma etapa por vez, na ordem abaixo; evidência = comando + saída registrada em
+   `docs/validation/`.
+2. Nenhuma métrica de stub ou placeholder; faltando chave/dado, o comando falha
+   alto, nunca inventa número.
+3. Teste novo tem assert de comportamento e falha no código anterior. Teste
+   enfraquecido para passar conta como etapa não concluída.
+4. Documentação descreve só o que o código faz, atualizada na mesma etapa que
+   muda o código.
+5. Relatório curto por etapa e aprovação do Isma antes da seguinte.
+6. Componente fora do caminho real não conta como entregue.
+7. Etapa fora da ordem só com justificativa registrada e aprovada pelo Isma;
+   "bloqueio" que o próprio código já contorna não é bloqueio.
+8. **Papéis definidos, sem concorrência:** quem executa as correções é o agente
+   desenvolvedor; quem revisa é o Zeus, somente leitura sobre o GitHub. O Zeus
+   não altera o repositório. Cada etapa só é dada como concluída após a revisão
+   do Zeus sobre o commit publicado e a aprovação do Isma.
 
-## Etapa 1 — Verdade documental e limpeza
+## Protocolo de documentação e revisão (obrigatório por etapa)
 
-Objetivo: nenhum documento afirma o que o código não faz.
+Ao terminar cada etapa, antes de pedir a próxima, o agente desenvolvedor:
 
-Passos:
-1. Remover do versionamento os `.pyc` e `__pycache__`; confirmar `.gitignore`.
-2. Reescrever README: estado real (protótipo educacional, caminho principal ainda
-   não ligado), removendo pipeline e métricas não demonstrados.
-3. Atualizar ou arquivar `FINAL_REPORT.md`, relatórios de fase e
-   `PENDING_INPUTS.md` para um único estado coerente, com data.
-4. Unificar contagens (testes, cobertura, chunks) a partir de uma única rodada
-   registrada; se cobertura não for medida, escrever "não medida".
+1. **Atualiza o GitHub** com commit próprio da etapa (mensagem nomeando a etapa,
+   ex.: `feat: etapa 3 - fatia vertical em /query`). Nada de commit misturando
+   duas etapas.
+2. **Documenta o que conseguiu concluir** em `docs/validation/ETAPA<N>_RELATORIO.md`,
+   com estas seções, sem omitir nenhuma:
+   - **Concluído:** o que foi feito, arquivo a arquivo.
+   - **Evidência:** comandos rodados e saída real (testes, cobertura, métricas),
+     colados no relatório, não resumidos de memória.
+   - **Não concluído:** o que da etapa ficou faltando e por quê — incluindo
+     critério de aceite não atingido, declarado como não atingido.
+   - **Bloqueios:** o que impediu, com o erro concreto; bloqueio de input humano
+     nomeado separadamente dos técnicos.
+   - **Decisões:** escolhas de desenho tomadas e alternativas descartadas.
+   - **Próximo passo proposto:** a etapa seguinte na ordem do plano, ou
+     justificativa para mudar a ordem.
+3. **Atualiza os documentos de estado** (README, CHECKLIST, PENDING_INPUTS) na
+   mesma etapa, para os três descreverem o mesmo sistema que o código executa.
+4. **Para e aguarda:** o Isma leva o commit ao Zeus, que revisa somente leitura
+   contra o critério de aceite da etapa e devolve um de três vereditos —
+   **aprovada**, **aprovada com ressalvas** (lista o que corrigir na etapa
+   seguinte) ou **não aprovada** (lista o que falta, com evidência do código).
+   A etapa seguinte só começa após o veredito e a aprovação do Isma.
+5. **Divergência de diagnóstico** entre o relatório do agente e a revisão do
+   Zeus se resolve com evidência reproduzível (comando + saída), não com
+   afirmação. Quem não reproduzir, retira a alegação do documento.
 
-Critério de aceite: busca por "faithfulness", "recall", "validado" e "concluído"
-nos documentos só encontra afirmações com evidência linkada ou ressalva explícita.
+## Ordem de execução
 
-Prompt para o agente:
-"Execute a Etapa 1 do plano de correção do rag_agent_2027: limpeza de .pyc,
-verdade documental no README e relatórios, contagens unificadas a partir de uma
-rodada real registrada em docs/validation/. Não altere código de aplicação nesta
-etapa. Entregue relatório com arquivos tocados e evidências."
-
-## Etapa 2 — Identidade e autorização reais
-
-Objetivo: token inválido nunca vira admin; padrão é negar.
-
-Passos:
-1. `resolve_identity` valida o token contra fonte confiável (variável de ambiente
-   ou arquivo de configuração fora do Git) e retorna papéis reais; token ausente
-   ou inválido resulta em 401.
-2. `retrieve(..., user_role=None)` passa a negar (retornar vazio ou erro), nunca
-   retornar sem filtro.
-3. Testes: token vazio, token lixo, viewer tentando chunk admin pela API, pelo
-   cache e pelo retrieval — todos negados; admin acessa o que deve.
-
-Critério de aceite: os testes acima passam e falhariam no código anterior.
-
-Prompt para o agente:
-"Execute a Etapa 2: identidade real com padrão negar, papéis de fonte confiável
-fora do Git, 401 para token inválido e testes de negação para viewer em API, cache
-e retrieval. Registre a saída dos testes em docs/validation/."
-
-## Etapa 3 — Fatia vertical real em /query
-
-Objetivo: pergunta entra, resposta fundamentada sai — ou recusa fundamentada.
-
-Passos:
-1. `/query` chama, nesta ordem: identidade → sanitização → cache (com papéis na
-   chave) → retrieval autorizado → montagem de contexto → LLM configurado →
-   resposta com citações (documento, página, chunk) → observabilidade e FinOps.
-2. Sem contexto suficiente, responder recusa explícita ("não encontrei nos
-   documentos"), nunca inventar.
-3. Remover `"resposta stub"` e estatísticas fixas do caminho normal; estatísticas
-   passam a refletir a rodada real.
-4. Teste de ponta a ponta: pergunta sobre o PDF de demonstração retorna resposta
-   rastreável aos chunks citados; pergunta fora do corpus retorna recusa.
-
-Critério de aceite: teste ponta a ponta verde; nenhum stub no caminho normal.
-
-Prompt para o agente:
-"Execute a Etapa 3: ligue /query de ponta a ponta (identidade, sanitização, cache
-com papéis, retrieval autorizado, contexto, LLM, citações, recusa fora de escopo,
-observabilidade e FinOps reais). Remova a resposta stub. Teste ponta a ponta
-obrigatório, com saída registrada."
-
-## Etapa 4 — Retrieval correto
-
-Objetivo: busca híbrida de verdade, ACL sem fome de top-k, reindexação idempotente.
-
-Passos:
-1. Fusão denso + BM25 (RRF ou pesos declarados e usados de fato).
-2. ACL na consulta ou expansão de candidatos: se os primeiros k forem admin, o
-   documento viewer seguinte ainda é retornado ao viewer.
-3. IDs estáveis de documento/chunk, com fonte, página e hash; reindexar duas
-   vezes não duplica nem mistura papéis; estado reconstruído após reinício.
-4. Testes: cenário de top-k faminto por ACL, dupla reindexação, reinício.
-
-Critério de aceite: os três testes passam com evidência registrada.
-
-Prompt para o agente:
-"Execute a Etapa 4: fusão denso+BM25 real, ACL sem fome de top-k, IDs estáveis
-com proveniência, reindexação idempotente e reconstrução após reinício, com os
-testes nomeados no plano."
-
-## Etapa 5 — Ingestão governável
-
-Objetivo: chunk citável e classificação revisável, sem heurística de palavra-chave.
-
-Passos:
-1. Chunking por estrutura do documento, preservando tabelas; célula curta não é
-   descartada silenciosamente.
-2. `allowed_roles` explícito por documento (metadado de ingestão), sem regra
-   "contém conselho". Documento sem papéis definidos é rejeitado ou vai para
-   quarentena, nunca nasce público.
-3. Contextos reais ou removidos: nada nasce `is_verified=True` automaticamente;
-   freshness calculada da data do documento ou campo removido.
-4. Teste com tabela e documento sensível: chunks citáveis, classificação correta.
-
-Critério de aceite: teste acima verde; nenhum chunk verificado por padrão.
-
-Prompt para o agente:
-"Execute a Etapa 5: chunking por estrutura com tabelas preservadas, allowed_roles
-explícito por documento sem heurística de palavra-chave, contextos reais ou
-removidos, teste com tabela e documento sensível."
-
-## Etapa 6 — Golden set real e avaliação real
-
-Objetivo: métrica de qualidade medida, reproduzível, com custo declarado.
-
-Passos:
-1. Golden set de 50 itens reais: pergunta, resposta esperada, chunks-fonte
-   esperados e papel de quem pergunta. Composição: 10 fáceis, 20 médias, 10
-   difíceis, 5 ambíguas, 5 fora de escopo; dentro delas, 5 de ACL (resposta em
-   chunk admin, pergunta como viewer, resposta correta é recusar). Papéis coerentes
-   com o sistema (admin/viewer). Placeholder faz o validador falhar.
-2. Primeiro métricas determinísticas de retrieval (recall@k, precision@k) sem
-   custo de API. Depois RAGAS real com juiz configurado, se o Isma aprovar o custo.
-3. Relatório em `docs/validation/EVALS_<data>.md`: faithfulness, context
-   precision/recall, modelo juiz, data, custo da rodada e os 10 piores casos
-   nomeados. Abaixo da meta não se ajusta a meta: analisa-se a falha.
-
-Critério de aceite: relatório reproduzível por comando único; placeholder reprova.
-
-Prompt para o agente:
-"Execute a Etapa 6: golden set real de 50 itens conforme o plano (incluindo 5 de
-ACL), validador que reprova placeholder, métricas determinísticas de retrieval e,
-com aprovação de custo do Isma, RAGAS real com relatório completo e piores casos."
-
-## Etapa 7 — Segurança em profundidade
-
-Objetivo: documento recuperado é dado não confiável, não instrução.
-
-Passos:
-1. Separação estrutural entre instrução do sistema, contexto recuperado e pergunta.
-2. Teste de injection indireta: documento malicioso ingerido e recuperado não
-   altera o comportamento nem vaza o prompt.
-3. Corpus de falsos positivos: perguntas legítimas com "ignore"/"instructions" não
-   são bloqueadas indiscriminadamente; blacklist vira camada auxiliar, não única.
-4. Logs sem exposição indevida: política de mascaramento/retenção da pergunta.
-
-Critério de aceite: testes de injection indireta e falsos positivos verdes.
-
-Prompt para o agente:
-"Execute a Etapa 7: separação instrução/contexto/pergunta, teste de injection
-indireta com documento malicioso, corpus de falsos positivos e mascaramento de
-logs, conforme o plano."
-
-## Etapa 8 — Observabilidade e FinOps reais
-
-Objetivo: /metrics e orçamento refletem uso real e bloqueiam de fato.
-
-Passos:
-1. Métricas agregadas de requisições reais: total, latência, cache hit/miss,
-   custo acumulado por sessão.
-2. Preços reais por modelo; modelo desconhecido falha alto, não custa zero.
-3. Circuit breaker antes da chamada ao LLM: estourar o orçamento bloqueia com
-   erro definido e testado.
-4. `scripts/monitor.py` lê métricas reais e alerta de verdade.
-
-Critério de aceite: após N consultas, /metrics reflete N; teste de estouro de
-orçamento bloqueia.
-
-Prompt para o agente:
-"Execute a Etapa 8: métricas reais agregadas, preços reais com falha alta para
-modelo desconhecido, circuit breaker de orçamento testado e monitor sobre dados
-reais."
-
-## Etapa 9 — Decisão do reranker
-
-Objetivo: ou prova ganho, ou sai.
-
-Passos:
-1. Medir recall@k e precision@k com e sem reranker em conjunto não usado em treino.
-2. Sem ganho consistente: remover reranker do código e das alegações.
-3. Com ganho: documentar features, dados de treino e números dos dois cenários.
-
-Critério de aceite: decisão registrada com números; teste do reranker tem assert
-sobre relevância, não só "retornou algo".
-
-Prompt para o agente:
-"Execute a Etapa 9: meça retrieval com e sem reranker fora do conjunto de treino
-e remova o reranker se não houver ganho consistente, registrando a decisão com
-números."
-
-## Etapa 10 — Instalação limpa e CI
-
-Objetivo: clone limpo instala, testa e sobe sem surpresa.
-
-Passos:
-1. `requirements.txt` completo e enxuto: declarar dependências diretas reais
-   (incluindo dotenv/requests se usados), remover o que não é usado.
-2. `.dockerignore` impedindo `.env` na imagem; volumes do Compose alinhados aos
-   caminhos que o código usa.
-3. CI rodando instalação limpa, testes e cobertura, com saída pública no repo.
-
-Critério de aceite: clone limpo + comandos documentados = testes verdes e API de
-pé, sem depender de pacote transitivo não declarado.
-
-Prompt para o agente:
-"Execute a Etapa 10: dependências completas e enxutas, .dockerignore, volumes
-corretos e CI de instalação limpa com testes e cobertura."
+**3 → 7R → 4R → 5R → 6R → 8R → 9R → 10R → 1R.** Sem fatia vertical, todo o
+resto mede componente isolado.
 
 ---
 
-## Ordem e dependências
+## Etapa 3 — Fatia vertical real em `/query` (sem depender de LLM)
 
-1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10. Não inverter: avaliação (6) antes da
-fatia vertical (3) e do golden set real mede placeholder; dado real antes de
-identidade (2) contamina a validação.
+Objetivo: pergunta entra, resposta fundamentada com citação sai — ou recusa explícita.
 
-## Definição de pronto do projeto
+Passos:
+1. `/query`: identidade → sanitização → cache (papéis na chave) → retrieval
+   autorizado sobre corpus indexado na subida da aplicação → `generate_answer`
+   (fallback determinístico sem LLM; LLM quando configurado) → resposta com
+   citações → log e métricas com números reais da rodada.
+2. Remover `"resposta stub"`, estatísticas fixas do log (`docs_retrieved: 1`,
+   tokens fixos) e custo/cache fixos.
+3. Corpus de demonstração indexado com papéis explícitos, incluindo documento
+   admin de teste para provar ACL de ponta a ponta.
+4. Testes ponta a ponta via API: pergunta do Estatuto responde com citação
+   rastreável; fora de escopo recusa; viewer não recebe conteúdo do documento
+   admin nem via cache; token inválido retorna 401.
 
-Só declarar o sistema validado quando, com evidência registrada: identidade nega
-token inválido, viewer não acessa chunk admin em nenhum caminho, /query responde
-com citação ou recusa, golden set real roda com métricas reais publicadas (boas ou
-ruins), injection indireta testada, /metrics reflete uso real e clone limpo passa
-no CI. Até lá, a descrição correta é: protótipo educacional de arquitetura RAG
-governável, validação de qualidade em andamento.
+Critério de aceite: os quatro testes verdes; nenhum stub no caminho normal;
+README atualizado na mesma etapa.
+
+Prompt para o agente:
+"Execute a Etapa 3: ligue /query de ponta a ponta com generate_answer (fallback
+determinístico; LLM opcional), corpus indexado na subida com documento admin de
+teste, cache com papéis, log/métricas reais sem estatística fixa, remoção do
+stub, testes ponta a ponta via API e README atualizado na mesma etapa. O fallback
+dispensa LLM — não registre bloqueio por falta de créditos."
+
+## Etapa 7R — Segurança no caminho real
+
+Objetivo: defesa provada onde o usuário realmente passa.
+
+Passos:
+1. Blacklist vira camada auxiliar de verdade: perguntas legítimas com
+   "ignore"/"instructions"/"reveal" em contexto normal não são bloqueadas;
+   bloqueio só para padrões de comando. Corpus de falsos positivos com assert de
+   100% de liberação das legítimas nomeadas.
+2. Prompt com papéis separados na API do LLM (system × user) e
+   escape/neutralização de delimitadores vindos do chunk (`[/FONTE]`, seções falsas).
+3. Teste de injection indireta ponta a ponta: documento malicioso indexado,
+   recuperado via `/query`, resposta não obedece nem vaza prompt — com LLM
+   mockado em teste, nunca chamada real na suíte.
+4. Autenticação antes da sanitização, ou justificativa registrada. Mascaramento
+   de log mantido, com política de retenção registrada.
+
+Critério de aceite: testes acima verdes via API; relatório da Etapa 7 corrigido
+onde afirmava o que o código não fazia.
+
+Prompt para o agente:
+"Execute a Etapa 7R conforme o plano: blacklist auxiliar com falsos positivos a
+100%, papéis separados e escape de delimitadores, injection indireta ponta a
+ponta via /query com LLM mockado."
+
+## Etapa 4R — Retrieval: reinício, corpus múltiplo e denso
+
+Objetivo: busca sobrevive a reinício e a mais de um documento; denso contribui
+ou sai da alegação.
+
+Passos:
+1. Reconstruir estado BM25/ACL a partir do Chroma persistido na inicialização;
+   teste de reinício **buscando**, não só contando registros.
+2. `index_documents` acumula/atualiza por documento sem apagar os demais; teste
+   com dois documentos e reindexação de um deles.
+3. Embeddings semânticos reais ou, se inviável, declarar BM25 como único sinal e
+   remover o peso denso das alegações. Registrar `dense_score` típico antes/depois.
+4. Normalização de scores que não zere candidato relevante.
+
+Critério de aceite: testes de reinício-com-busca e corpus múltiplo verdes;
+decisão do denso registrada com números.
+
+Prompt para o agente:
+"Execute a Etapa 4R: reconstrução após reinício com teste de busca, múltiplos
+documentos sem perda, decisão do denso com números."
+
+## Etapa 5R — Fechar o enricher
+
+Objetivo: nenhum caminho de código inventa contexto ou verificação.
+
+Passos:
+1. `enrich_chunk` alinhado ao loader (nada nasce verificado, freshness só com
+   data, sem domínio inventado) ou removido, com o teste que consagrava o stub
+   reescrito para o contrato real.
+2. Busca no repo por `is_verified` verdadeiro por padrão e valores fixos de
+   contexto: zero ocorrências fora de teste que prove o contrário.
+
+Critério de aceite: busca limpa; teste do enricher prova o contrato governável.
+
+Prompt para o agente:
+"Execute a Etapa 5R: corrija ou remova app/ingestion/enricher.py e o teste que
+consagrava o stub."
+
+## Etapa 6R — Avaliação honesta e completa
+
+Objetivo: métrica que mede o que o nome diz, sobre todos os itens avaliáveis.
+
+Passos:
+1. Validador do golden set em código (schema, ids únicos, placeholder reprova)
+   rodando em teste.
+2. Métrica por **chunk** (não página), recall@k e precision@k com fórmula
+   padrão; errata em todos os documentos renomeando "recall@4=0.95" para acerto
+   de página@4 em 40 itens viewer.
+3. Documentos admin reais de teste ingeridos com `allowed_roles=["admin"]` para
+   os 5 itens de ACL serem avaliáveis; ambíguos e fora de escopo avaliados pela
+   resposta do `/query`.
+4. Apagar ou reescrever `run_evals.py`/`ragas_evals.py`: sem placeholder, sem
+   bug de variável, sem distribuição hardcoded. RAGAS real depende da pendência
+   humana de créditos — registrar, não simular.
+
+Critério de aceite: comando único reproduz o relatório; placeholder reprova;
+ACL avaliada com documento real.
+
+Prompt para o agente:
+"Execute a Etapa 6R: validador em código, métricas por chunk com errata, ACL
+avaliável com documento admin de teste, remoção dos scripts placeholder."
+
+## Etapa 8R — Fechar a Etapa 8 de verdade
+
+Objetivo: orçamento e métricas que o cliente não controla.
+
+Passos:
+1. Orçamento por sessão **no servidor**: acumulado por identidade/sessão a
+   partir de `calculate_cost`, incrementado a cada chamada, bloqueando com 429
+   antes da geração. Remover a confiança no header `X-Session-Cost` e corrigir
+   o teste que o consagra.
+2. Custo e `cache_hit` registrados a partir da rodada real da Etapa 3, sem
+   zero/`False` fixos.
+3. Monitor lendo métricas de onde elas existem em operação (endpoint `/metrics`
+   ou arquivo persistido), com teste que simula processo separado.
+4. Testes isolados com `monkeypatch` e store limpa por teste.
+
+Critério de aceite: cliente sem header é bloqueado ao estourar; `/metrics`
+reflete N consultas com custo/cache reais; monitor alerta a partir de fonte
+operacional.
+
+Prompt para o agente:
+"Execute a Etapa 8R: orçamento de sessão no servidor sem header do cliente,
+custo/cache reais da rodada, monitor sobre fonte operacional e testes isolados."
+
+## Etapa 9R — Reranker: medir ou remover
+
+Objetivo: decisão com os dois números, ou código fora.
+
+Passos:
+1. Medir recall@k/precision@k **por chunk**, com e sem `RerankerMLP` (o teste
+   precisa instanciar o reranker; treino/teste separados), sobre o golden set.
+2. Sem ganho consistente: remover `app/retrieval/reranker.py`, `scikit-learn`/
+   `numpy` se ficarem órfãos, e as alegações. Com ganho: documentar features,
+   dados e números.
+3. Teste com `persist_dir` temporário, sem poluir `./chroma_db`.
+
+Critério de aceite: relatório com os dois cenários ou reranker ausente do
+código e das dependências.
+
+Prompt para o agente:
+"Execute a Etapa 9R: meça com e sem reranker por chunk e remova
+código/dependências se não houver ganho consistente."
+
+## Etapa 10R — Fechar instalação limpa
+
+Objetivo: clone limpo seguindo só o README sobe e responde.
+
+Passos:
+1. Declarar `numpy` ou removê-lo junto com o reranker; remover `openrouter` e
+   `app/llm_config.py` se mortos, ou ligá-los de verdade.
+2. `.env.example` com `APP_TOKENS` e `LLM_MODEL`; Compose injetando as variáveis
+   que o código lê; README com o passo de configurar token antes do primeiro
+   `/query`.
+3. CI mantida; registrar no relatório o estado da última execução verde.
+
+Critério de aceite: clone limpo seguindo só o README sobe a API e responde
+`/query` autenticado sem 401 surpresa.
+
+Prompt para o agente:
+"Execute a Etapa 10R: dependências declaradas e enxutas, .env.example e Compose
+completos, README executável de ponta a ponta."
+
+## Etapa 1R — Verdade documental
+
+Objetivo: os três documentos descrevem o mesmo sistema que o código executa.
+
+Passos:
+1. README reescrito para o estado real; CHECKLIST e PENDING_INPUTS
+   reconciliados, contagens de uma única rodada registrada, etapas marcadas
+   conforme a prova, não o commit.
+2. `check_readme.py` verificando afirmações ou declarando seu limite no README.
+
+Critério de aceite: busca por "faithfulness/recall/validado/concluído" só
+encontra afirmação com evidência linkada ou ressalva.
+
+Prompt para o agente:
+"Execute a Etapa 1R: reconcilie README, CHECKLIST e PENDING_INPUTS com o
+código, contagens de rodada única."
+
+---
+
+## Definição de pronto
+
+Só declarar o sistema validado com evidência registrada de: identidade negando
+token inválido; viewer sem acesso a chunk admin em nenhum caminho; `/query`
+respondendo com citação ou recusa; golden set com métricas por chunk e ACL
+avaliada; injection indireta testada ponta a ponta; `/metrics` e orçamento reais
+no servidor; clone limpo verde no CI. Até lá, a descrição correta é:
+**protótipo educacional de arquitetura RAG governável, validação de qualidade em
+andamento** — com identidade real, ingestão governável, golden set real, store de
+métricas e CI como avanços comprovados; fatia vertical ainda ausente.
