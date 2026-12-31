@@ -20,5 +20,7 @@ async def health():
     from app.api import query as query_mod
 
     if query_mod.RETRIEVER is not None:
-        retrieval.update(query_mod.RETRIEVER.retrieval_status())
+        # mode continua o configurado no ambiente; o estado efetivo do
+        # serviço já inicializado vai declarado à parte, sem sobrescrever.
+        retrieval["servico"] = query_mod.RETRIEVER.retrieval_status()
     return {"status": "ok", "retrieval": retrieval}
