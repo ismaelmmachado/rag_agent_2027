@@ -38,3 +38,31 @@ def validate_golden_set(items: list[dict]) -> list[str]:
             erros.append(f"Item {gid} com papel inválido: {item.get('papel')}")
 
     return erros
+
+
+def validate_anchors(items: list[dict], chunks: list[dict]) -> list[str]:
+    """Âncora válida: fonte|página|trecho literal em exatamente um chunk.
+
+    Etapa 32.0 (issue #32): âncora impossível (0 chunks) ou ambígua
+    (>1 chunk na mesma fonte/página) é defeito do instrumento e reprova.
+    """
+    erros = []
+    for item in items:
+        for ref in item.get("chunks_fonte_esperados", []):
+            partes = ref.split("|", 2)
+            if len(partes) != 3 or not partes[2].strip():
+                erros.append(f"{item.get('id')}: ref malformada '{ref}'")
+                continue
+            source, page, trecho = partes
+            casam = [
+                c for c in chunks
+                if c.get("source") == source
+                and str(c.get("page_number")) == page
+                and trecho in c.get("content", "")
+            ]
+            if len(casam) != 1:
+                erros.append(
+                    f"{item.get('id')}: âncora '{ref}' casa com "
+                    f"{len(casam)} chunks (esperado exatamente 1)"
+                )
+    return erros

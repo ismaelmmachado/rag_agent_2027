@@ -105,7 +105,7 @@ class TestGuardas:
         from tests.retrieval_metrics import run_retrieval_metrics
         metricas = run_retrieval_metrics()
         assert "dense_enabled=False" in metricas["ambiente"]["retrieval"]
-        assert metricas["recall_at_k"] == 0.575
+        assert metricas["recall_at_k"] == 0.7
         assert metricas["acl"]["vazamentos"] == 0
 
     def test_query_publica_continua_respondendo(self):

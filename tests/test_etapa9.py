@@ -122,8 +122,8 @@ class TestGuardas:
         from tests.retrieval_metrics import run_retrieval_metrics
         m = run_retrieval_metrics()
         assert m["ambiente"]["retrieval"].startswith("bm25")
-        assert m["recall_at_k"] == pytest.approx(0.575)
-        assert m["precision_at_k"] == pytest.approx(0.14375)
+        assert m["recall_at_k"] == pytest.approx(0.7)
+        assert m["precision_at_k"] == pytest.approx(0.175)
 
     def test_acl_intacta(self):
         from tests.retrieval_metrics import run_retrieval_metrics

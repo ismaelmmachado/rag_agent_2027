@@ -14,6 +14,23 @@ CORPUS_SOURCES = {
     "atas_sigilosas.pdf": ("data/atas_sigilosas.pdf", ["admin"]),
 }
 
+def chunk_matches_ref(chunk, ref):
+    """Hit só quando fonte, página e trecho literal da ref batem no chunk.
+
+    Etapa 32.0: substring solta (ex.: "Art. 3" dentro de "Art. 39", ou
+    "registro" em outro documento) não conta como acerto.
+    """
+    partes = ref.split("|", 2)
+    if len(partes) != 3:
+        return False
+    source, page, trecho = partes
+    return (
+        chunk.get("source") == source
+        and str(chunk.get("page_number")) == page
+        and trecho in chunk.get("content", "")
+    )
+
+
 def run_retrieval_metrics():
     with open("data/golden_set.json", "r", encoding="utf-8") as f:
         golden_set = json.load(f)
@@ -42,13 +59,11 @@ def run_retrieval_metrics():
         total_relevant += 1
         query = item["pergunta"]
         resultados = retriever.retrieve(query, k=k, user_role="viewer")
-        ancoras = [c.split("|")[-1] for c in item["chunks_fonte_esperados"]]
-        
-        hit = False
-        for r in resultados:
-            if any(a in r["content"] for a in ancoras):
-                hit = True
-                break
+        hit = any(
+            chunk_matches_ref(r, ref)
+            for r in resultados
+            for ref in item["chunks_fonte_esperados"]
+        )
         if hit:
             hits += 1
         else:
@@ -78,11 +93,11 @@ def run_retrieval_metrics():
             # admin check
             res_admin = admin_retriever.retrieve(query, k=k, user_role="admin")
             recup = False
-            ancoras = [c.split("|")[-1] for c in item["chunks_fonte_esperados"]]
-            def _norm(s): return s.lower().replace("á", "a").replace("í", "i").replace("ó", "o").replace("é", "e").replace("ú", "u").replace("ã", "a").replace("ç", "c")
-            for r in res_admin:
-                if any(_norm(a) in _norm(r["content"]) for a in ancoras):
-                    recup = True
+            recup = any(
+                chunk_matches_ref(r, ref)
+                for r in res_admin
+                for ref in item["chunks_fonte_esperados"]
+            )
             if recup:
                 admin_recupera += 1
                 

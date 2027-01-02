@@ -110,7 +110,7 @@ class TestMedicaoRapida:
         inicio = time.perf_counter()
         metricas = run_retrieval_metrics()
         duracao = time.perf_counter() - inicio
-        assert metricas["recall_at_k"] == 0.575
+        assert metricas["recall_at_k"] == 0.7
         assert metricas["acl"]["vazamentos"] == 0
         assert duracao < 8.0, (
             f"run_retrieval_metrics levou {duracao:.2f}s (teto 8s; era "

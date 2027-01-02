@@ -222,7 +222,7 @@ python -m pytest tests/ -q
 Use `python -m pytest`, não o binário `pytest` direto: sem a raiz do
 repositório no caminho, a coleta quebra com
 `ModuleNotFoundError: No module named 'app'`. Resultado registrado em
-2026-12-31: **263 passed, 1 skipped** em ~13s sem cobertura
+2026-12-31: **267 passed, 1 skipped** em ~13s sem cobertura
 (issue #43: indexar não paga mais o embedding ONNX padrão do Chroma,
 que ninguém consulta). A suíte não faz chamada externa:
 o gateway é testado com cliente simulado e `requests.post` mockado
@@ -264,8 +264,8 @@ e gerador determinístico. Números registrados:
 
 | Métrica | Valor | Como ler |
 |---|---|---|
-| recall@4 por chunk | 0,575 | Em 23 dos 40 itens avaliáveis, o trecho certo está entre os 4 recuperados. Qualidade de busca baixa — é o gargalo atual. |
-| precision@4 | 0,14375 | Fração dos trechos recuperados que era o trecho certo. |
+| recall@4 por chunk | 0,70 | Em 28 dos 40 itens avaliáveis, o trecho certo está entre os 4 recuperados. Qualidade de busca baixa — é o gargalo atual. |
+| precision@4 | 0,175 | Fração dos trechos recuperados que era o trecho certo. |
 | ACL | 0 vazamentos, admin 5/5 | Viewer nunca recupera documento admin; admin recupera os 5 itens dele. |
 | Recusas fora de escopo | 5/5 | Pergunta fora do corpus é recusada, não inventada. |
 | Recusas ambíguas | 1/5 | Limite do gerador determinístico; com LLM real foi 5/5 (abaixo). |
@@ -320,7 +320,7 @@ RAGAS completo não rodado. Detalhes em
 - **Corpus pequeno:** Estatuto da IPI do Brasil (classe pública) +
   documentos sintéticos de teste (admin/interna). Qualidade medida vale
   para esse corpus.
-- **Busca é o gargalo:** recall@4 de 0,575 no modo declarado. Medir não
+- **Busca é o gargalo:** recall@4 de 0,70 no modo declarado. Medir não
   é resolver; melhoria de retrieval está registrada como issue.
 - **Sem operação real observada:** orçamento e métricas existem e são
   testados, mas não há rodada de produção com custo/latência reais.
