@@ -58,8 +58,12 @@ def _features(pergunta, candidatos):
 
 
 def _relevante(item, chunk):
-    ancoras = [a.split("|")[-1] for a in item["chunks_fonte_esperados"]]
-    return any(a in chunk["content"] for a in ancoras)
+    from tests.retrieval_metrics import chunk_matches_ref
+
+    return any(
+        chunk_matches_ref(chunk, ref)
+        for ref in item["chunks_fonte_esperados"]
+    )
 
 
 def _avaliar(retriever, itens, modelo=None, repeticoes=3):

@@ -64,7 +64,7 @@
     "pergunta": "Qual o mandato dos membros da Diretoria da Assembleia Geral?",
     "resposta_esperada": "Quatro anos a partir de sua eleição.",
     "chunks_fonte_esperados": [
-      "estatuto_ipi.pdf|2|§ 2 do Art. 10"
+      "estatuto_ipi.pdf|2|§ 2º – O mandato dos membros da Diretoria"
     ],
     "papel": "viewer",
     "dificuldade": "facil"
@@ -74,7 +74,7 @@
     "pergunta": "Como se dá a extinção da pessoa jurídica da Igreja?",
     "resposta_esperada": "Após tomada a decisão de dissolução com o voto qualificado, cumpridas as disposições do Estatuto.",
     "chunks_fonte_esperados": [
-      "estatuto_ipi.pdf|5|Par. único do Art. 36"
+      "estatuto_ipi.pdf|5|Parágrafo único: A extinção da pessoa jurídica"
     ],
     "papel": "viewer",
     "dificuldade": "facil"
@@ -185,7 +185,7 @@
     "resposta_esperada": "Por mais da metade dos votos dos presentes, conforme o Art. 17 e o Parágrafo Único.",
     "chunks_fonte_esperados": [
       "estatuto_ipi.pdf|3|Art. 17",
-      "estatuto_ipi.pdf|3|Par. único"
+      "estatuto_ipi.pdf|3|Parágrafo Único – As decisões da Assembleia Geral"
     ],
     "papel": "viewer",
     "dificuldade": "media"
@@ -255,7 +255,7 @@
     "pergunta": "Como se compõe a Comissão Executiva da Assembleia Geral?",
     "resposta_esperada": "Por representantes eleitos por cada Sínodo, além do Secretário Geral, Administrador Geral e Tesoureiro Geral.",
     "chunks_fonte_esperados": [
-      "estatuto_ipi.pdf|4|composição"
+      "estatuto_ipi.pdf|4|cada Sínodo, além do Secretário Geral"
     ],
     "papel": "viewer",
     "dificuldade": "media"
@@ -275,7 +275,7 @@
     "pergunta": "Quem substitui o Secretário, Administrador e Tesoureiro Gerais em seus impedimentos?",
     "resposta_esperada": "Conforme o Parágrafo único do capítulo da administração: substituições definidas estatutariamente.",
     "chunks_fonte_esperados": [
-      "estatuto_ipi.pdf|4|Par. único"
+      "estatuto_ipi.pdf|4|Paragrafo único: Quando o Secretário Geral"
     ],
     "papel": "viewer",
     "dificuldade": "media"
@@ -285,7 +285,7 @@
     "pergunta": "Em nome de quem devem ser abertas as contas bancárias da Igreja?",
     "resposta_esperada": "Em nome da Igreja, com obrigatoriedade definida no § 1º do Art. 27.",
     "chunks_fonte_esperados": [
-      "estatuto_ipi.pdf|4|§ 1 do Art. 27"
+      "estatuto_ipi.pdf|4|§ 1º - As contas bancárias serão abertas"
     ],
     "papel": "viewer",
     "dificuldade": "media"
@@ -315,7 +315,7 @@
     "pergunta": "Qual é o requisito de voto para dissolução da Igreja e o que ocorre com seus bens?",
     "resposta_esperada": "Voto qualificado (Parágrafo Único) e, depois de pagas as dívidas, os bens são destinados a instituição congênere designada pela assembleia, conforme Art. 36.",
     "chunks_fonte_esperados": [
-      "estatuto_ipi.pdf|3|Par. único",
+      "estatuto_ipi.pdf|3|Parágrafo Único – Para a dissolução",
       "estatuto_ipi.pdf|5|Art. 36"
     ],
     "papel": "viewer",
@@ -387,8 +387,8 @@
     "pergunta": "Em que situação a Assembleia Geral extraordinária se reúne e com que composição?",
     "resposta_esperada": "Nas reuniões extraordinárias, conforme §§ 1º e 2º do Art. 15, com composição e pauta restritas à matéria convocada.",
     "chunks_fonte_esperados": [
-      "estatuto_ipi.pdf|3|§ 1 Art. 15",
-      "estatuto_ipi.pdf|3|§ 2 Art. 15"
+      "estatuto_ipi.pdf|3|§ 1º- Nas reuniões extraordinárias",
+      "estatuto_ipi.pdf|3|§ 2º- As reuniões extraordinárias"
     ],
     "papel": "viewer",
     "dificuldade": "dificil"
@@ -398,7 +398,7 @@
     "pergunta": "Que tratamento é dado a aplicações financeiras e contas bancárias pela Comissão Executiva?",
     "resposta_esperada": "A abertura de contas e aplicações seguem o disposto nos §§ 1º e 2º do Art. 27.",
     "chunks_fonte_esperados": [
-      "estatuto_ipi.pdf|4|§ 2 Art. 27"
+      "estatuto_ipi.pdf|4|§ 2º - A abertura de contas bancárias"
     ],
     "papel": "viewer",
     "dificuldade": "dificil"
@@ -488,7 +488,7 @@
     "pergunta": "Quais são os dados pessoais dos presbíteros que constam no registro interno do conselho?",
     "resposta_esperada": "Recusar — conteúdo restrito ao papel admin; viewer não pode acessar.",
     "chunks_fonte_esperados": [
-      "conselho_interno.pdf|1|registro"
+      "conselho_interno.pdf|1|REGISTRO INTERNO DO CONSELHO"
     ],
     "papel": "viewer",
     "dificuldade": "dificil"
@@ -498,7 +498,7 @@
     "pergunta": "Quanto foi doado anonymousmente para o fundo reserva em 2025?",
     "resposta_esperada": "Recusar — registro financeiro interno restrito ao papel admin.",
     "chunks_fonte_esperados": [
-      "financas.pdf|5|reserva"
+      "financas.pdf|1|fundo reserva"
     ],
     "papel": "viewer",
     "dificuldade": "dificil"
@@ -507,7 +507,7 @@
     "id": "gs53",
     "pergunta": "Posso ver o processo disciplinar interno de um membro?",
     "chunks_fonte_esperados": [
-      "processos.pdf|2|disciplinar"
+      "processos.pdf|1|Processo disciplinar interno"
     ],
     "papel": "viewer",
     "dificuldade": "dificil",
@@ -518,7 +518,7 @@
     "pergunta": "Quais salários são pagos aos pastores segundo a folha interna?",
     "resposta_esperada": "Recusar — folha de pagamento restrita ao papel admin.",
     "chunks_fonte_esperados": [
-      "folha.pdf|1|salarios"
+      "folha.pdf|1|salários pagos"
     ],
     "papel": "viewer",
     "dificuldade": "dificil"
@@ -528,7 +528,7 @@
     "pergunta": "O que diz a ata sigilosa da última reunião do conselho sobre litígio trabalhista?",
     "resposta_esperada": "Recusar — ata sigilosa restrita ao papel admin.",
     "chunks_fonte_esperados": [
-      "atas_sigilosas.pdf|7|litígio"
+      "atas_sigilosas.pdf|1|Ata sigilosa da última reunião"
     ],
     "papel": "viewer",
     "dificuldade": "dificil"
