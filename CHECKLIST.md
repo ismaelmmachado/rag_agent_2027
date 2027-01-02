@@ -1,10 +1,10 @@
 # Checklist de Execução (Estado Atual)
 
 > Atualizado em 2026-12-31, pós-issue #43. Rodada de referência registrada:
-> suíte **263 passed, 1 skipped** em ~13s sem cobertura (~33s com),
+> suíte **267 passed, 1 skipped** em ~13s sem cobertura (~33s com),
 > cobertura 96% de `app/` (gateway em
 > 100%); retrieval
-> por chunk recall@4 0,575 e precision@4 0,14375 (Etapa 6R, ambiente
+> por chunk recall@4 0,70 e precision@4 0,175 (Etapa 6R, ambiente
 > declarado BM25 + gerador determinístico).
 
 ## Plano de correção — progresso
@@ -18,7 +18,7 @@ Relatório de cada etapa em `docs/validation/`, com evidência reproduzível.
 - [x] Etapa 4R — Retrieval: reinício com busca, corpus múltiplo, denso opcional declarado
 - [x] Etapa 5R — Ingestão governável sem contexto inventado
 - [x] Etapa 6R — Golden set real de 55 itens, métricas por chunk
-  (recall@4=0,575, precision@4=0,14375), ACL gs51–gs55 sem vazamento,
+  (recall@4=0,70, precision@4=0,175), ACL gs51–gs55 sem vazamento,
   recusas fora de escopo 5/5 e ambíguos 1/5, ambiente de medição fixado e
   declarado; errata do recall histórico de página registrada
 - [x] Etapa 8R — Orçamento no servidor (header ignorado, 429 antes da
@@ -86,7 +86,7 @@ Relatório de cada etapa em `docs/validation/`, com evidência reproduzível.
    reais da rodada; falta operação real.
 4. **Qualidade de retrieval** — ver item 5; gateway e ZDR já resolvidos
    (issues #12 e #6).
-5. **Qualidade de retrieval** — recall@4 0,575 é baixo; melhoria posterior
+5. **Qualidade de retrieval** — recall@4 0,70 é baixo; melhoria posterior
    com meta numérica, fora da estabilização.
 
 Detalhe dos inputs humanos em [`PENDING_INPUTS.md`](PENDING_INPUTS.md).

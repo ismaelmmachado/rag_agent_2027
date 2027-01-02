@@ -3,7 +3,7 @@
 > **Status: protótipo educacional de arquitetura RAG governável, validação de
 > qualidade em andamento.** Não está pronto para cliente nem para LGPD. O
 > caminho principal está ligado e testado; a qualidade de busca ainda é baixa
-> (recall@4 0,575) e RAGAS completo ainda não foi medido.
+> (recall@4 0,70) e RAGAS completo ainda não foi medido.
 
 ## O que é
 
@@ -34,18 +34,18 @@ contado como entregue.
 
 ### Números da rodada registrada
 
-- Suíte registrada em 2026-12-31: **263 passed, 1 skipped** em
+- Suíte registrada em 2027-01-01: **267 passed, 1 skipped** em
   ~13s sem cobertura (~33s com), cobertura 96% de `app/`; `app/generation/gateway.py` em 100% (issue #41, gate
   `--cov=app.generation.gateway --cov-fail-under=90`). Clone limpo seguindo este README responde `/query`
   autenticado (provado na Etapa 10R).
-- Retrieval por chunk (Etapa 6R): recall@4 **0,575**, precision@4
-  **0,14375**, 40 itens avaliáveis, 17 sem hit. O recall histórico de 0,95
+- Retrieval por chunk (linha de base da etapa 32.0, régua corrigida sem mudar a busca): recall@4 **0,70**, precision@4
+  **0,175**, 40 itens avaliáveis, 12 sem hit. O recall histórico de 0,95
   era acerto de página, com errata registrada.
 - ACL gs51–gs55: **0 vazamentos**, admin recuperando 5/5.
 - Recusas pela resposta real: fora de escopo **5/5**; ambíguos **1/5**
   (gs41–gs44), limite do gerador determinístico sem LLM.
 
-Medir não é resolver: recall@4 de 0,575 é qualidade de busca baixa.
+Medir não é resolver: recall@4 de 0,70 é qualidade de busca baixa.
 Melhoria de retrieval é trabalho posterior, com meta numérica.
 
 ## Limites honestos

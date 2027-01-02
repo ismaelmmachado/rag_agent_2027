@@ -29,8 +29,8 @@ class TestReadmeVerdadeiro:
 
     def test_readme_com_numeros_e_limites_atuais(self):
         readme = _read("README.md")
-        for trecho in ("0,575", "0,14375", "5/5", "1/5", "protótipo educacional",
-                       "issue #12", "263 passed"):
+        for trecho in ("0,70", "0,175", "5/5", "1/5", "protótipo educacional",
+                       "issue #12", "267 passed"):
             assert trecho in readme, f"README sem número/limite atual: {trecho}"
 
     def test_readme_declara_limite_do_check_readme(self):
@@ -90,6 +90,6 @@ class TestGuardas:
 
     def test_definicao_mantem_metricas_e_limite_honesto(self):
         definicao = _read("docs/DEFINICAO_DE_PRONTO.md")
-        for trecho in ("0,575", "0,14375", "protótipo educacional",
+        for trecho in ("0,70", "0,175", "protótipo educacional",
                        "não pronto para cliente"):
             assert trecho in definicao

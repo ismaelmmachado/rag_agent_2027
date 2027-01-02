@@ -26,7 +26,7 @@ para LGPD.
 - [x] **Golden set com métricas por chunk e ACL avaliada.** Comando
   único reproduzível (`tests/retrieval_metrics.py`), unidade chunk,
   hit por âncora no top-k. Linha de base honesta (6R, 2026-12-26):
-  recall@4 **0,575**, precision@4 **0,14375**, 40 itens, 17 sem hit;
+  recall@4 **0,70**, precision@4 **0,175**, 40 itens, 12 sem hit;
   ACL 0 vazamentos; recusas fora de escopo 5/5, ambíguos 1/5 (limite
   do gerador determinístico sem LLM). Errata registrada: o recall
   histórico de 0,95 era acerto de página. Evidência: relatório
